@@ -111,9 +111,11 @@ class _MainShellState extends State<MainShell> {
                   onOpenQuickBackfill: _openQuickBackfill,
                 ),
                 InjectionsScreen(
+                  controller: _controller,
                   onOpenQuickBackfill: _openQuickBackfill,
                 ),
                 MeasurementsScreen(
+                  controller: _controller,
                   onOpenQuickBackfill: _openQuickBackfill,
                 ),
               ],

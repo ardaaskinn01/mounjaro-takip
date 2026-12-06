@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mounjaro/core/services/backup_service.dart';
 import 'package:mounjaro/core/state/app_data_controller.dart';
 import 'package:mounjaro/core/theme/app_theme.dart';
 import 'package:mounjaro/core/utils/formatters.dart';
@@ -411,6 +412,111 @@ class _ProfileSettingsSheetState extends State<_ProfileSettingsSheet> {
                   onChanged: _reminderEnabled
                       ? (v) => setState(() => _reminderDayBeforeEnabled = v)
                       : null,
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.cardBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Veri Yedekleme (TestFlight Güvenliği)',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Tüm verilerini JSON olarak kaydedip paylaşabilir veya yedekten geri yükleyebilirsin.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                try {
+                                  await BackupService.instance
+                                      .exportAndShareBackup();
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Yedekleme hatası: $e'),
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.positiveGreenLight,
+                                side: BorderSide(
+                                  color: AppColors.positiveGreen
+                                      .withValues(alpha: 0.4),
+                                ),
+                              ),
+                              icon: const Icon(Icons.ios_share_rounded, size: 17),
+                              label: const Text('Dışa Aktar'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                try {
+                                  final restored = await BackupService.instance
+                                      .pickAndRestoreBackup();
+                                  if (restored) {
+                                    await widget.controller.loadAll();
+                                    if (context.mounted) {
+                                      Navigator.of(context).pop();
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Yedek başarıyla geri yüklendi.',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content:
+                                            Text('Geri yükleme hatası: $e'),
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.accentOrangeSoft,
+                                side: BorderSide(
+                                  color: AppColors.accentOrange
+                                      .withValues(alpha: 0.4),
+                                ),
+                              ),
+                              icon: const Icon(Icons.restore_rounded, size: 17),
+                              label: const Text('Geri Yükle'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 14),
                 ElevatedButton(

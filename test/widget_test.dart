@@ -120,5 +120,13 @@ void main() {
     expect(find.text('Ana Sayfa'), findsOneWidget);
     expect(find.text('Enjeksiyon Takibi'), findsOneWidget);
     expect(find.text('Kilo ve Ölçü Takibi'), findsOneWidget);
+
+    await tester.tap(find.text('Enjeksiyon Takibi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Akıllı Bölge Rotasyonu'), findsOneWidget);
+
+    await tester.tap(find.text('Kilo ve Ölçü Takibi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kilo Değişim Grafiği'), findsOneWidget);
   });
 }

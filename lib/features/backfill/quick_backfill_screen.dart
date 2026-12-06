@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:mounjaro/core/state/app_data_controller.dart';
 import 'package:mounjaro/core/theme/app_theme.dart';
 import 'package:mounjaro/core/utils/formatters.dart';
@@ -221,6 +222,7 @@ class _QuickBackfillScreenState extends State<QuickBackfillScreen> {
         _shiftDays(7);
       }
       if (mounted) {
+        HapticFeedback.mediumImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Kayıt eklendi! Tarih korundu, devam edebilirsin.'),
@@ -440,8 +442,10 @@ class _QuickBackfillScreenState extends State<QuickBackfillScreen> {
                             color:
                                 selected ? Colors.white : AppColors.textSecondary,
                           ),
-                          onSelected: (_) =>
-                              setState(() => _selectedDoseMg = dose),
+                          onSelected: (_) {
+                            HapticFeedback.selectionClick();
+                            setState(() => _selectedDoseMg = dose);
+                          },
                         );
                       }).toList(),
                     ),

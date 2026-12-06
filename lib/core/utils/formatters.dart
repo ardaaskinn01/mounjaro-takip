@@ -24,6 +24,10 @@ String formatDateTr(DateTime date) {
   return DateFormat('d MMMM y', 'tr_TR').format(date);
 }
 
+String formatFullDateWithDayTr(DateTime date) {
+  return DateFormat('d MMMM y, EEEE', 'tr_TR').format(date);
+}
+
 String formatShortDateTr(DateTime date) {
   return DateFormat('d MMM y', 'tr_TR').format(date);
 }

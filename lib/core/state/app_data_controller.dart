@@ -1,4 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:mounjaro/core/services/notification_service.dart';
+import 'package:mounjaro/core/utils/health_metrics.dart';
 import 'package:mounjaro/data/models/body_measurement_log.dart';
 import 'package:mounjaro/data/models/injection_log.dart';
 import 'package:mounjaro/data/models/side_effect_log.dart';
@@ -19,10 +22,18 @@ class AppDataController extends ChangeNotifier {
   List<WeightLog> _weights = const [];
   List<BodyMeasurementLog> _measurements = const [];
   List<SideEffectLog> _sideEffects = const [];
+  Set<String>? _knownUnlockedIds;
+  MilestoneBadge? _pendingCelebration;
 
   bool get isLoading => _isLoading;
   UserProfile? get profile => _profile;
   bool get needsOnboarding => !_isLoading && _profile == null;
+  MilestoneBadge? get pendingCelebration => _pendingCelebration;
+
+  void dismissCelebration() {
+    _pendingCelebration = null;
+    notifyListeners();
+  }
 
   List<InjectionLog> get injections => _injections;
   List<WeightLog> get weights => _weights;
@@ -56,7 +67,64 @@ class AppDataController extends ChangeNotifier {
     _measurements = results[3] as List<BodyMeasurementLog>;
     _sideEffects = results[4] as List<SideEffectLog>;
     _isLoading = false;
+    _knownUnlockedIds ??= _computeUnlockedIds();
     notifyListeners();
+  }
+
+  Set<String> _computeUnlockedIds() {
+    final p = _profile;
+    if (p == null) return {};
+    final summary = HealthMetrics.computeWeightSummary(
+      profile: p,
+      weightsDesc: _weights,
+    );
+    final badges = HealthMetrics.computeMilestones(
+      weightSummary: summary,
+      injections: _injections,
+      measurementsDesc: _measurements,
+    );
+    final unlocked = badges.where((b) => b.unlocked).map((b) => b.id).toSet();
+    if (summary.remainingToGoalKg <= 0) {
+      unlocked.add('goal_reached');
+    }
+    return unlocked;
+  }
+
+  void _checkNewMilestones() {
+    final p = _profile;
+    if (p == null) return;
+    final summary = HealthMetrics.computeWeightSummary(
+      profile: p,
+      weightsDesc: _weights,
+    );
+    final badges = HealthMetrics.computeMilestones(
+      weightSummary: summary,
+      injections: _injections,
+      measurementsDesc: _measurements,
+    );
+    final known = _knownUnlockedIds ?? <String>{};
+
+    if (summary.remainingToGoalKg <= 0 && !known.contains('goal_reached')) {
+      known.add('goal_reached');
+      _pendingCelebration = const MilestoneBadge(
+        id: 'goal_reached',
+        title: 'Hedefe Ulaşıldı!',
+        subtitle: 'Harika bir azimle hedef kilona ulaştın!',
+        unlocked: true,
+      );
+      HapticFeedback.heavyImpact();
+      return;
+    }
+
+    for (final badge in badges.reversed) {
+      if (badge.unlocked && !known.contains(badge.id)) {
+        known.add(badge.id);
+        _pendingCelebration = badge;
+        HapticFeedback.heavyImpact();
+        break;
+      }
+    }
+    _knownUnlockedIds = known;
   }
 
   Future<void> completeOnboarding({
@@ -94,31 +162,64 @@ class AppDataController extends ChangeNotifier {
     );
 
     await loadAll();
+    await NotificationService.instance.requestPermissions();
+    await _rescheduleNotifications();
   }
 
   Future<void> saveProfile(UserProfile profile) async {
     await _repo.saveUserProfile(profile);
     await loadAll();
+    if (profile.reminderEnabled) {
+      await NotificationService.instance.requestPermissions();
+    }
+    await _rescheduleNotifications();
   }
 
   Future<InjectionLog> addInjection(InjectionLog log) async {
     final saved = await _repo.insertInjection(log);
     _injections = await _repo.getInjections();
     notifyListeners();
+    await _rescheduleNotifications();
+    await NotificationService.instance.schedulePostInjectionCheck(saved);
     return saved;
+  }
+
+  Future<void> updateInjection(InjectionLog log) async {
+    await _repo.updateInjection(log);
+    _injections = await _repo.getInjections();
+    notifyListeners();
+    await _rescheduleNotifications();
   }
 
   Future<void> deleteInjection(int id) async {
     await _repo.deleteInjection(id);
     _injections = await _repo.getInjections();
     notifyListeners();
+    await _rescheduleNotifications();
+  }
+
+  Future<void> _rescheduleNotifications() async {
+    final p = _profile;
+    if (p == null) return;
+    await NotificationService.instance.rescheduleAll(
+      profile: p,
+      latestInjection: latestInjection,
+    );
   }
 
   Future<WeightLog> addWeight(WeightLog log) async {
     final saved = await _repo.insertWeight(log);
     _weights = await _repo.getWeights();
+    _checkNewMilestones();
     notifyListeners();
     return saved;
+  }
+
+  Future<void> updateWeight(WeightLog log) async {
+    await _repo.updateWeight(log);
+    _weights = await _repo.getWeights();
+    _checkNewMilestones();
+    notifyListeners();
   }
 
   Future<void> deleteWeight(int id) async {
@@ -134,6 +235,12 @@ class AppDataController extends ChangeNotifier {
     return saved;
   }
 
+  Future<void> updateMeasurement(BodyMeasurementLog log) async {
+    await _repo.updateMeasurement(log);
+    _measurements = await _repo.getMeasurements();
+    notifyListeners();
+  }
+
   Future<void> deleteMeasurement(int id) async {
     await _repo.deleteMeasurement(id);
     _measurements = await _repo.getMeasurements();
@@ -145,6 +252,12 @@ class AppDataController extends ChangeNotifier {
     _sideEffects = await _repo.getSideEffects();
     notifyListeners();
     return saved;
+  }
+
+  Future<void> updateSideEffect(SideEffectLog log) async {
+    await _repo.updateSideEffect(log);
+    _sideEffects = await _repo.getSideEffects();
+    notifyListeners();
   }
 
   Future<void> deleteSideEffect(int id) async {
