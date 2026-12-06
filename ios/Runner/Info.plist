@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Yedekleme dosyalarını seçmek ve dışa aktarmak için fotoğraf/dosya erişimi gerekebilir.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Uygulama içi dosya ve belge işlemleri için kamera erişimi gerekebilir.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Bildirimlerin yerel saat dilimine göre planlanabilmesi için kullanılır.</string>
 </dict>
 </plist>
