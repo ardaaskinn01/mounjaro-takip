@@ -142,15 +142,6 @@ class _InjectionFormSheetState extends State<_InjectionFormSheet> {
     if (mounted) {
       HapticFeedback.mediumImpact();
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isEditing
-                ? 'Enjeksiyon kaydı güncellendi.'
-                : 'Enjeksiyon kaydedildi.',
-          ),
-        ),
-      );
     }
   }
 
@@ -313,7 +304,6 @@ class _InjectionFormSheetState extends State<_InjectionFormSheet> {
                 maxLines: 2,
                 decoration: const InputDecoration(
                   labelText: 'Not (opsiyonel)',
-                  hintText: 'Örn: İştah kontrolü iyi, hafif kızarıklık...',
                 ),
               ),
               const SizedBox(height: 18),

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:mounjaro/core/state/app_data_controller.dart';
 import 'package:mounjaro/core/theme/app_theme.dart';
-import 'package:mounjaro/core/utils/formatters.dart';
 import 'package:mounjaro/core/utils/health_metrics.dart';
 import 'package:mounjaro/core/widgets/gradient_scaffold.dart';
+import 'package:mounjaro/features/home/medication_level_detail_screen.dart';
 import 'package:mounjaro/features/home/widgets/countdown_card.dart';
 import 'package:mounjaro/features/home/widgets/medication_level_card.dart';
-import 'package:mounjaro/features/home/widgets/milestones_insights_card.dart';
 import 'package:mounjaro/features/home/widgets/mini_weight_chart_card.dart';
 import 'package:mounjaro/features/home/widgets/weight_summary_card.dart';
+import 'package:mounjaro/features/injections/widgets/injection_form_sheet.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -37,20 +37,17 @@ class HomeScreen extends StatelessWidget {
       profile: profile,
       weightsDesc: controller.weights,
     );
-    final waistLost =
-        HealthMetrics.computeTotalWaistLostCm(controller.measurements);
-    final badges = HealthMetrics.computeMilestones(
-      weightSummary: weightSummary,
-      injections: controller.injections,
-      measurementsDesc: controller.measurements,
+    final countdown = HealthMetrics.computeCountdown(
+      profile: profile,
+      injectionsDesc: controller.injections,
     );
 
     return SafeArea(
       child: RefreshIndicator(
-        color: AppColors.accentOrange,
+        color: AppColors.positiveGreen,
         onRefresh: controller.loadAll,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
           children: [
             Row(
               children: [
@@ -60,127 +57,94 @@ class HomeScreen extends StatelessWidget {
                   icon: const Icon(Icons.menu_rounded),
                 ),
                 const SizedBox(width: 4),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(
-                    'assets/logo2.jpg',
-                    width: 40,
-                    height: 40,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Mounjaro Takip',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        formatFullDateWithDayTr(DateTime.now()),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
+                const Expanded(
+                  child: Text(
+                    'Mounjaro',
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Geçmişten Hızlı Giriş',
-                  onPressed: onOpenQuickBackfill,
-                  icon: const Icon(
-                    Icons.history_edu_rounded,
-                    color: AppColors.positiveGreenLight,
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Profil ve Ayarlar',
+                  tooltip: 'Ayarlar',
                   onPressed: onOpenSettings,
-                  icon: const Icon(Icons.settings_rounded),
+                  icon: const Icon(Icons.settings_outlined),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 280),
-              curve: Curves.easeOutCubic,
-              child: controller.pendingCelebration != null
-                  ? Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: GlassCard(
-                        gradient: AppGradients.positiveHighlight,
-                        borderColor: AppColors.positiveGreen,
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.celebration_rounded,
-                              color: AppColors.positiveGreen,
-                              size: 28,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Yeni Başarı: ${controller.pendingCelebration!.title}',
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.positiveGreenLight,
-                                    ),
-                                  ),
-                                  Text(
-                                    controller.pendingCelebration!.subtitle,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: controller.dismissCelebration,
-                              icon: const Icon(
-                                Icons.close_rounded,
-                                size: 18,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
+            const SizedBox(height: 12),
+            if (controller.pendingCelebration != null) ...[
+              GlassCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                borderColor: AppColors.positiveGreen.withValues(alpha: 0.4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Yeni başarı: ${controller.pendingCelebration!.title}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.positiveGreenLight,
                         ),
                       ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
+                    ),
+                    InkWell(
+                      onTap: controller.dismissCelebration,
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            // Blok 1: Sonraki Enjeksiyon & Stok
             InjectionCountdownCard(
               profile: profile,
               injectionsDesc: controller.injections,
-              onLogInjectionTap: () => onNavigateTab?.call(1),
+              onCardTap: () => onNavigateTab?.call(1),
+              onLogInjectionTap: () => showInjectionFormSheet(
+                context,
+                controller: controller,
+              ),
+              onEditStockTap: onOpenSettings,
             ),
             const SizedBox(height: 14),
-            WeightSummaryCard(summary: weightSummary),
+            // Blok 2: Kilo Durumu
+            WeightSummaryCard(
+              summary: weightSummary,
+              onTap: () => onNavigateTab?.call(2),
+            ),
+            const SizedBox(height: 14),
+            // Blok 3: Sade İlaç Düzeyi & Kilo Trendi
+            MedicationLevelCard(
+              injectionsDesc: controller.injections,
+              nextDueDate: countdown.nextDueDate,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MedicationLevelDetailScreen(
+                      injectionsDesc: controller.injections,
+                      nextDueDate: countdown.nextDueDate,
+                    ),
+                  ),
+                );
+              },
+            ),
             const SizedBox(height: 14),
             MiniWeightChartCard(
               weightsDesc: controller.weights,
               onSeeAllTap: () => onNavigateTab?.call(2),
-            ),
-            const SizedBox(height: 14),
-            MedicationLevelCard(injectionsDesc: controller.injections),
-            const SizedBox(height: 14),
-            MilestonesInsightsCard(
-              badges: badges,
-              weightSummary: weightSummary,
-              latestInjection: controller.latestInjection,
-              waistLostCm: waistLost,
             ),
           ],
         ),

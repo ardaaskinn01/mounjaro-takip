@@ -126,13 +126,6 @@ class _WeightFormSheetState extends State<_WeightFormSheet> {
     if (mounted) {
       HapticFeedback.mediumImpact();
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isEditing ? 'Kilo kaydı güncellendi.' : 'Kilo kaydedildi.',
-          ),
-        ),
-      );
     }
   }
 
@@ -268,7 +261,6 @@ class _WeightFormSheetState extends State<_WeightFormSheet> {
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(
                     labelText: 'Kilo (kg)',
-                    hintText: 'Örn: 76,4',
                   ),
                   validator: (v) {
                     final val = parseDecimalTr(v);
@@ -283,7 +275,6 @@ class _WeightFormSheetState extends State<_WeightFormSheet> {
                   controller: _noteCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Not (opsiyonel)',
-                    hintText: 'Örn: Sabah aç karnına...',
                   ),
                 ),
                 const SizedBox(height: 18),

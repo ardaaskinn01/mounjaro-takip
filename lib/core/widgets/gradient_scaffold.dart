@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mounjaro/core/theme/app_theme.dart';
 
-/// Tüm ekranlarda koyu turuncu-siyah gradient arka planı sağlayan sarmalayıcı.
+/// Tüm ekranlarda sakin koyu arka planı sağlayan sarmalayıcı.
 class GradientBackground extends StatelessWidget {
   const GradientBackground({
     super.key,
@@ -12,21 +12,19 @@ class GradientBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: AppGradients.mainBackground,
-      ),
+    return ColoredBox(
+      color: AppColors.background,
       child: child,
     );
   }
 }
 
-/// Yarı saydam koyu cam görünümlü standart kart bileşeni.
+/// Mat koyu yüzeyli, sade ve nefes alan kart bileşeni.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(18),
     this.gradient,
     this.borderColor,
   });
@@ -43,7 +41,7 @@ class GlassCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: gradient == null ? AppColors.cardSurface : null,
         gradient: gradient,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: borderColor ?? AppColors.cardBorder,
           width: 1,

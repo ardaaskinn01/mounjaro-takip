@@ -28,6 +28,12 @@ String formatFullDateWithDayTr(DateTime date) {
   return DateFormat('d MMMM y, EEEE', 'tr_TR').format(date);
 }
 
+String formatMonthYearTr(DateTime date) {
+  final raw = DateFormat('MMMM y', 'tr_TR').format(date);
+  if (raw.isEmpty) return raw;
+  return '${raw[0].toUpperCase()}${raw.substring(1)}';
+}
+
 String formatShortDateTr(DateTime date) {
   return DateFormat('d MMM y', 'tr_TR').format(date);
 }

@@ -34,6 +34,8 @@ class WeightSummary {
     required this.remainingToGoalKg,
     required this.progressFraction,
     this.last7DaysDeltaKg,
+    this.weeklyAvgRateKg,
+    this.estimatedGoalDate,
   });
 
   final double startingKg;
@@ -43,6 +45,8 @@ class WeightSummary {
   final double remainingToGoalKg;
   final double progressFraction; // 0.0 .. 1.0
   final double? last7DaysDeltaKg; // negatifse kilo verilmiş
+  final double? weeklyAvgRateKg; // negatifse kilo verilmiş (kg/hafta)
+  final DateTime? estimatedGoalDate;
 }
 
 class MilestoneBadge {
@@ -82,7 +86,10 @@ class HealthMetrics {
     late final DateTime nextDue;
 
     if (hasPrior) {
-      nextDue = injectionsDesc.first.timestamp.add(
+      final latest = injectionsDesc.reduce(
+        (a, b) => a.timestamp.isAfter(b.timestamp) ? a : b,
+      );
+      nextDue = latest.timestamp.add(
         Duration(days: profile.injectionIntervalDays),
       );
     } else {
@@ -166,6 +173,26 @@ class HealthMetrics {
       }
     }
 
+    double? weeklyAvgRateKg;
+    DateTime? estimatedGoalDate;
+    final referenceNow = now ?? DateTime.now();
+    if (weightsDesc.length >= 2) {
+      final oldest = weightsDesc.last;
+      final newest = weightsDesc.first;
+      final spanDays = newest.timestamp.difference(oldest.timestamp).inDays;
+      if (spanDays >= 7) {
+        final weeks = spanDays / 7.0;
+        weeklyAvgRateKg = (newest.weightKg - oldest.weightKg) / weeks;
+        if (remaining > 0 && weeklyAvgRateKg < -0.05) {
+          final weeksNeeded = remaining / weeklyAvgRateKg.abs();
+          if (weeksNeeded <= 260) {
+            estimatedGoalDate =
+                referenceNow.add(Duration(days: (weeksNeeded * 7).round()));
+          }
+        }
+      }
+    }
+
     return WeightSummary(
       startingKg: profile.startingWeightKg,
       currentKg: currentKg,
@@ -174,6 +201,8 @@ class HealthMetrics {
       remainingToGoalKg: remaining,
       progressFraction: progress,
       last7DaysDeltaKg: last7DaysDelta,
+      weeklyAvgRateKg: weeklyAvgRateKg,
+      estimatedGoalDate: estimatedGoalDate,
     );
   }
 

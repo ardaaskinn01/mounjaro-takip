@@ -147,13 +147,6 @@ class _SideEffectFormSheetState extends State<_SideEffectFormSheet> {
 
     if (mounted) {
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isEditing ? 'Yan etki kaydı güncellendi.' : 'Yan etki kaydedildi.',
-          ),
-        ),
-      );
     }
   }
 
@@ -435,7 +428,6 @@ class _SideEffectFormSheetState extends State<_SideEffectFormSheet> {
                 maxLines: 2,
                 decoration: const InputDecoration(
                   labelText: 'Özel Not (opsiyonel)',
-                  hintText: 'Ne zaman başladı, ne iyi geldi?',
                 ),
               ),
               const SizedBox(height: 18),

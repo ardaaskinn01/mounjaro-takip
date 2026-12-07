@@ -123,7 +123,7 @@ void main() {
 
     await tester.tap(find.text('Enjeksiyon Takibi'));
     await tester.pumpAndSettle();
-    expect(find.text('Akıllı Bölge Rotasyonu'), findsOneWidget);
+    expect(find.text('Önerilen Bölge'), findsOneWidget);
 
     await tester.tap(find.text('Kilo ve Ölçü Takibi'));
     await tester.pumpAndSettle();

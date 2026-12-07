@@ -175,9 +175,29 @@ class AppDataController extends ChangeNotifier {
     await _rescheduleNotifications();
   }
 
-  Future<InjectionLog> addInjection(InjectionLog log) async {
+  Future<InjectionLog> addInjection(
+    InjectionLog log, {
+    bool decrementStock = true,
+  }) async {
     final saved = await _repo.insertInjection(log);
     _injections = await _repo.getInjections();
+
+    // Yalnızca güncel/yeni enjeksiyonlarda (geçmişe dönük olmayanlarda) eldeki dozdan düş.
+    final isRecent = !log.timestamp.isBefore(
+      DateTime.now().subtract(const Duration(hours: 24)),
+    );
+    final p = _profile;
+    if (decrementStock &&
+        isRecent &&
+        p != null &&
+        p.remainingMg != null &&
+        p.remainingMg! > 0) {
+      final nextRemaining = (p.remainingMg! - log.doseMg).clamp(0.0, 999.0);
+      _profile = await _repo.saveUserProfile(
+        p.copyWith(remainingMg: nextRemaining),
+      );
+    }
+
     notifyListeners();
     await _rescheduleNotifications();
     await NotificationService.instance.schedulePostInjectionCheck(saved);

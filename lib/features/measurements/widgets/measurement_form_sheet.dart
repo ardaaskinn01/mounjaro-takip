@@ -133,13 +133,6 @@ class _MeasurementFormSheetState extends State<_MeasurementFormSheet> {
     if (mounted) {
       HapticFeedback.mediumImpact();
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isEditing ? 'Ölçü kaydı güncellendi.' : 'Ölçü kaydedildi.',
-          ),
-        ),
-      );
     }
   }
 
@@ -230,7 +223,6 @@ class _MeasurementFormSheetState extends State<_MeasurementFormSheet> {
                       ),
                       decoration: const InputDecoration(
                         labelText: 'Bel (cm)',
-                        hintText: 'Örn: 84,5',
                       ),
                     ),
                   ),
@@ -243,7 +235,6 @@ class _MeasurementFormSheetState extends State<_MeasurementFormSheet> {
                       ),
                       decoration: const InputDecoration(
                         labelText: 'Basen (cm)',
-                        hintText: 'Örn: 102',
                       ),
                     ),
                   ),
@@ -254,7 +245,6 @@ class _MeasurementFormSheetState extends State<_MeasurementFormSheet> {
                 controller: _noteCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Not (opsiyonel)',
-                  hintText: 'Örn: Mezura ile sabah ölçümü...',
                 ),
               ),
               const SizedBox(height: 18),

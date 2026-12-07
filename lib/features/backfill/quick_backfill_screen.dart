@@ -82,8 +82,12 @@ class _QuickBackfillScreenState extends State<QuickBackfillScreen> {
   }
 
   void _shiftDays(int days) {
+    final now = DateTime.now();
     final shifted = _selectedDateTime.add(Duration(days: days));
-    if (shifted.isAfter(DateTime.now().add(const Duration(days: 1)))) return;
+    if (shifted.isAfter(now)) {
+      setState(() => _selectedDateTime = now);
+      return;
+    }
     setState(() => _selectedDateTime = shifted);
   }
 
@@ -144,6 +148,7 @@ class _QuickBackfillScreenState extends State<QuickBackfillScreen> {
               note: note,
               createdAt: now,
             ),
+            decrementStock: false,
           );
           _sessionEntries.insert(
             0,
@@ -487,7 +492,6 @@ class _QuickBackfillScreenState extends State<QuickBackfillScreen> {
                           const TextInputType.numberWithOptions(decimal: true),
                       decoration: const InputDecoration(
                         labelText: 'Kilo (kg)',
-                        hintText: 'Örn: 84,3',
                       ),
                     ),
                   if (_activeType == _BackfillType.measurement)
@@ -501,7 +505,6 @@ class _QuickBackfillScreenState extends State<QuickBackfillScreen> {
                             ),
                             decoration: const InputDecoration(
                               labelText: 'Bel (cm)',
-                              hintText: 'Örn: 88',
                             ),
                           ),
                         ),
@@ -514,7 +517,6 @@ class _QuickBackfillScreenState extends State<QuickBackfillScreen> {
                             ),
                             decoration: const InputDecoration(
                               labelText: 'Basen (cm)',
-                              hintText: 'Örn: 104',
                             ),
                           ),
                         ),
@@ -525,7 +527,6 @@ class _QuickBackfillScreenState extends State<QuickBackfillScreen> {
                     controller: _noteCtrl,
                     decoration: const InputDecoration(
                       labelText: 'Not (opsiyonel)',
-                      hintText: 'Eski notlarından bir detay...',
                     ),
                   ),
                   const SizedBox(height: 16),

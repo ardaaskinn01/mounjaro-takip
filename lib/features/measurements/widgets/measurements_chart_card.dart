@@ -10,9 +10,13 @@ class MeasurementsChartCard extends StatelessWidget {
   const MeasurementsChartCard({
     super.key,
     required this.measurementsDesc,
+    this.bmi,
+    this.whr,
   });
 
   final List<BodyMeasurementLog> measurementsDesc;
+  final double? bmi;
+  final double? whr;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +47,22 @@ class MeasurementsChartCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
+          if (bmi != null || whr != null) ...[
+            Text(
+              [
+                if (bmi != null)
+                  'VKİ: ${formatDecimal(bmi!)} (${HealthMetrics.bmiCategoryTr(bmi!)})',
+                if (whr != null)
+                  'Bel/Basen: ${formatDecimal(whr!, decimals: 2)}',
+              ].join('  •  '),
+              style: AppTextStyles.numeric(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           Row(
             children: [
               Expanded(

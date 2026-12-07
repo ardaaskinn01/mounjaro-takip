@@ -291,4 +291,47 @@ void main() {
     await controller.deleteInjection(oldInj.id!);
     expect(controller.injections.length, 1);
   });
+
+  test('Eldeki Mounjaro mg stoğu yalnızca güncel enjeksiyonda doz kadar düşer',
+      () async {
+    final repo = _InMemoryRepository();
+    final controller = AppDataController(repository: repo);
+    final now = DateTime.now();
+
+    await controller.completeOnboarding(
+      startingWeightKg: 90,
+      currentWeightKg: 90,
+      targetWeightKg: 70,
+      currentDoseMg: 2.5,
+      preferredWeekday: DateTime.sunday,
+      preferredHour: 20,
+      preferredMinute: 0,
+    );
+    await controller.saveProfile(
+      controller.profile!.copyWith(remainingMg: 10.0),
+    );
+    expect(controller.profile!.remainingMg, 10.0);
+
+    // Geçmişe dönük enjeksiyon stoğu azaltmamalı
+    await controller.addInjection(
+      InjectionLog(
+        timestamp: now.subtract(const Duration(days: 60)),
+        doseMg: 2.5,
+        site: InjectionSite.rightAbdomen,
+        createdAt: now,
+      ),
+    );
+    expect(controller.profile!.remainingMg, 10.0);
+
+    // Güncel 2,5 mg enjeksiyon -> 10,0 mg - 2,5 mg = 7,5 mg
+    await controller.addInjection(
+      InjectionLog(
+        timestamp: now,
+        doseMg: 2.5,
+        site: InjectionSite.leftAbdomen,
+        createdAt: now,
+      ),
+    );
+    expect(controller.profile!.remainingMg, 7.5);
+  });
 }

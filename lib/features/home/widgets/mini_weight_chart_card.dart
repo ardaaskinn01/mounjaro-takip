@@ -19,7 +19,10 @@ class MiniWeightChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final recentAsc = weightsDesc.take(12).toList().reversed.toList();
 
-    return GlassCard(
+    return InkWell(
+      onTap: onSeeAllTap,
+      borderRadius: BorderRadius.circular(16),
+      child: GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -132,6 +135,7 @@ class MiniWeightChartCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
       ),
     );
   }

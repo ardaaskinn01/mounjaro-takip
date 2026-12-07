@@ -7,7 +7,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const String databaseName = 'mounjaro_tracker.db';
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 3;
 
   Database? _database;
 
@@ -24,7 +24,25 @@ class AppDatabase {
       path,
       version: databaseVersion,
       onCreate: createSchema,
+      onUpgrade: _onUpgrade,
     );
+  }
+
+  static Future<void> _onUpgrade(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE user_profile ADD COLUMN remaining_doses INTEGER',
+      );
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE user_profile ADD COLUMN remaining_mg REAL',
+      );
+    }
   }
 
   /// Veritabanı tablolarını ve geçmiş tarihli sorgular için indeksleri oluşturur.
@@ -41,7 +59,8 @@ class AppDatabase {
         preferred_injection_minute INTEGER NOT NULL DEFAULT 0,
         injection_interval_days INTEGER NOT NULL DEFAULT 7,
         reminder_enabled INTEGER NOT NULL DEFAULT 1,
-        reminder_day_before_enabled INTEGER NOT NULL DEFAULT 0,
+        reminder_day_before_enabled INTEGER NOT NULL DEFAULT 1,
+        remaining_mg REAL,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
       )

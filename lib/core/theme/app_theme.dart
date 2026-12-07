@@ -1,73 +1,86 @@
 import 'package:flutter/material.dart';
 
-/// Mounjaro Takip uygulamasının koyu turuncu-siyah gradient ve
-/// pozitif açık yeşil vurgulu tasarım sistemi.
+/// Sakin, mat koyu zemin ve adaçayı/zümrüt yeşili vurgulu tasarım sistemi.
 class AppColors {
   AppColors._();
 
-  // Gradient ve arka plan tonları
-  static const Color orangeGlow = Color(0xFFFF6B00);
-  static const Color orangeDeep = Color(0xFFC2410C);
-  static const Color orangeDark = Color(0xFF3A1407);
-  static const Color espressoBlack = Color(0xFF140A05);
-  static const Color obsidianBlack = Color(0xFF08080A);
+  // Zemin ve mat kart yüzeyleri
+  static const Color background = Color(0xFF0D1110);
+  static const Color navBarSurface = Color(0xFF111514);
+  static const Color cardSurface = Color(0xFF181E1C);
+  static const Color cardSurfaceElevated = Color(0xFF1F2724);
+  static const Color cardBorder = Color(0xFF242C29);
 
-  // Kart ve yüzeyler
-  static const Color cardSurface = Color(0xCC18120F);
-  static const Color cardSurfaceElevated = Color(0xE6221915);
-  static const Color cardBorder = Color(0x1FFFFFFF);
-  static const Color navBarSurface = Color(0xF2100B09);
-
-  // Vurgular
-  static const Color accentOrange = Color(0xFFFF6B00);
-  static const Color accentOrangeSoft = Color(0xFFFB923C);
-  static const Color positiveGreen = Color(0xFF4ADE80);
-  static const Color positiveGreenLight = Color(0xFF86EFAC);
-  static const Color warningAmber = Color(0xFFFBBF24);
+  // Yeşil vurgular
+  static const Color accentGreen = Color(0xFF10B981);
+  static const Color positiveGreen = Color(0xFF34D399);
+  static const Color positiveGreenLight = Color(0xFF6EE7B7);
+  static const Color warningAmber = Color(0xFFF59E0B);
   static const Color dangerCoral = Color(0xFFF87171);
 
   // Metinler
-  static const Color textPrimary = Color(0xFFFFFFFF);
-  static const Color textSecondary = Color(0xFFC2B7B0);
-  static const Color textMuted = Color(0xFF8A7E77);
+  static const Color textPrimary = Color(0xFFF5F7F6);
+  static const Color textSecondary = Color(0xFF9CA8A3);
+  static const Color textMuted = Color(0xFF6B7772);
+
+  // Geriye dönük uyumluluk takma adları (tüm ekranlar yeşil palete döner)
+  static const Color espressoBlack = cardSurfaceElevated;
+  static const Color obsidianBlack = background;
+  static const Color accentOrange = accentGreen;
+  static const Color accentOrangeSoft = positiveGreen;
 }
 
 class AppGradients {
   AppGradients._();
 
-  /// Ana ekranların koyu turuncu-siyah dikey arka plan geçişi.
   static const LinearGradient mainBackground = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
-      AppColors.orangeDark,
-      AppColors.espressoBlack,
-      AppColors.obsidianBlack,
+      AppColors.background,
+      AppColors.background,
     ],
-    stops: [0.0, 0.35, 1.0],
   );
 
-  /// Öne çıkan geri sayım ve hero kartlar için sıcak turuncu-siyah gradient.
   static const LinearGradient heroCard = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFFE05308),
-      Color(0xFF7C2D12),
-      Color(0xFF1F110B),
+      Color(0xFF1B2723),
+      Color(0xFF181E1C),
     ],
-    stops: [0.0, 0.5, 1.0],
   );
 
-  /// Pozitif ilerleme vurgusu için ince yeşil-koyu gradient.
   static const LinearGradient positiveHighlight = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0x334ADE80),
-      Color(0x1418120F),
+      Color(0x1F34D399),
+      Color(0xFF181E1C),
     ],
   );
+}
+
+class AppTextStyles {
+  AppTextStyles._();
+
+  static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
+
+  static TextStyle numeric({
+    double fontSize = 16,
+    FontWeight fontWeight = FontWeight.w700,
+    Color color = AppColors.textPrimary,
+    double? height,
+  }) {
+    return TextStyle(
+      fontFamily: 'PlusJakartaSans',
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+      fontFeatures: tabular,
+    );
+  }
 }
 
 class AppTheme {
@@ -77,12 +90,12 @@ class AppTheme {
     final base = ThemeData.dark(useMaterial3: true);
     return base.copyWith(
       brightness: Brightness.dark,
-      scaffoldBackgroundColor: AppColors.obsidianBlack,
+      scaffoldBackgroundColor: AppColors.background,
       colorScheme: const ColorScheme.dark(
-        primary: AppColors.accentOrange,
-        onPrimary: Colors.white,
+        primary: AppColors.accentGreen,
+        onPrimary: AppColors.background,
         secondary: AppColors.positiveGreen,
-        onSecondary: AppColors.obsidianBlack,
+        onSecondary: AppColors.background,
         surface: AppColors.cardSurface,
         onSurface: AppColors.textPrimary,
         error: AppColors.dangerCoral,
@@ -95,7 +108,7 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           color: AppColors.textPrimary,
-          fontSize: 22,
+          fontSize: 21,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
         ),
@@ -106,64 +119,69 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: AppColors.cardBorder, width: 1),
         ),
       ),
       textTheme: base.textTheme.apply(
+        fontFamily: 'PlusJakartaSans',
         bodyColor: AppColors.textPrimary,
         displayColor: AppColors.textPrimary,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.06),
+        fillColor: AppColors.cardSurfaceElevated,
         labelStyle: const TextStyle(color: AppColors.textSecondary),
         hintStyle: const TextStyle(color: AppColors.textMuted),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.cardBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: AppColors.cardBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.accentOrange, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
+          borderSide:
+              const BorderSide(color: AppColors.positiveGreen, width: 1.5),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accentOrange,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.accentGreen,
+          foregroundColor: AppColors.background,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.navBarSurface,
-        indicatorColor: AppColors.accentOrange.withValues(alpha: 0.22),
+        elevation: 0,
+        height: 64,
+        indicatorColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected ? AppColors.accentOrangeSoft : AppColors.textMuted,
+            color: isSelected ? AppColors.positiveGreen : AppColors.textMuted,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return IconThemeData(
-            size: 24,
-            color: isSelected ? AppColors.accentOrange : AppColors.textMuted,
+            size: 23,
+            color: isSelected ? AppColors.positiveGreen : AppColors.textMuted,
           );
         }),
       ),

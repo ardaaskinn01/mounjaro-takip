@@ -10,7 +10,8 @@ class UserProfile {
     this.preferredInjectionMinute = 0,
     this.injectionIntervalDays = 7,
     this.reminderEnabled = true,
-    this.reminderDayBeforeEnabled = false,
+    this.reminderDayBeforeEnabled = true,
+    this.remainingMg,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -26,6 +27,7 @@ class UserProfile {
   final int injectionIntervalDays;
   final bool reminderEnabled;
   final bool reminderDayBeforeEnabled;
+  final double? remainingMg;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -42,6 +44,8 @@ class UserProfile {
     int? injectionIntervalDays,
     bool? reminderEnabled,
     bool? reminderDayBeforeEnabled,
+    double? remainingMg,
+    bool clearRemainingMg = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -62,6 +66,8 @@ class UserProfile {
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       reminderDayBeforeEnabled:
           reminderDayBeforeEnabled ?? this.reminderDayBeforeEnabled,
+      remainingMg:
+          clearRemainingMg ? null : (remainingMg ?? this.remainingMg),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -80,6 +86,7 @@ class UserProfile {
       'injection_interval_days': injectionIntervalDays,
       'reminder_enabled': reminderEnabled ? 1 : 0,
       'reminder_day_before_enabled': reminderDayBeforeEnabled ? 1 : 0,
+      'remaining_mg': remainingMg,
       'created_at': createdAt.millisecondsSinceEpoch,
       'updated_at': updatedAt.millisecondsSinceEpoch,
     };
@@ -100,7 +107,8 @@ class UserProfile {
       injectionIntervalDays: (map['injection_interval_days'] as int?) ?? 7,
       reminderEnabled: ((map['reminder_enabled'] as int?) ?? 1) == 1,
       reminderDayBeforeEnabled:
-          ((map['reminder_day_before_enabled'] as int?) ?? 0) == 1,
+          ((map['reminder_day_before_enabled'] as int?) ?? 1) == 1,
+      remainingMg: (map['remaining_mg'] as num?)?.toDouble(),
       createdAt: DateTime.fromMillisecondsSinceEpoch(map['created_at'] as int),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(map['updated_at'] as int),
     );
@@ -118,6 +126,7 @@ class UserProfile {
         'injectionIntervalDays': injectionIntervalDays,
         'reminderEnabled': reminderEnabled,
         'reminderDayBeforeEnabled': reminderDayBeforeEnabled,
+        'remainingMg': remainingMg,
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
       };
@@ -137,7 +146,8 @@ class UserProfile {
       injectionIntervalDays: (json['injectionIntervalDays'] as int?) ?? 7,
       reminderEnabled: (json['reminderEnabled'] as bool?) ?? true,
       reminderDayBeforeEnabled:
-          (json['reminderDayBeforeEnabled'] as bool?) ?? false,
+          (json['reminderDayBeforeEnabled'] as bool?) ?? true,
+      remainingMg: (json['remainingMg'] as num?)?.toDouble(),
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );

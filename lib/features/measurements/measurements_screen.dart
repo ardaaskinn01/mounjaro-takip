@@ -7,7 +7,6 @@ import 'package:mounjaro/core/widgets/empty_state_card.dart';
 import 'package:mounjaro/core/widgets/gradient_scaffold.dart';
 import 'package:mounjaro/data/models/body_measurement_log.dart';
 import 'package:mounjaro/data/models/weight_log.dart';
-import 'package:mounjaro/features/measurements/widgets/bmi_whr_card.dart';
 import 'package:mounjaro/features/measurements/widgets/measurement_form_sheet.dart';
 import 'package:mounjaro/features/measurements/widgets/measurements_chart_card.dart';
 import 'package:mounjaro/features/measurements/widgets/weight_chart_card.dart';
@@ -140,9 +139,11 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
             targetWeightKg: profile?.targetWeightKg ?? 70,
           ),
           const SizedBox(height: 14),
-          BmiWhrCard(bmi: bmi, whr: whr),
-          const SizedBox(height: 14),
-          MeasurementsChartCard(measurementsDesc: measurements),
+          MeasurementsChartCard(
+            measurementsDesc: measurements,
+            bmi: bmi,
+            whr: whr,
+          ),
           const SizedBox(height: 20),
           const Text(
             'Kayıt Geçmişi',
@@ -204,14 +205,63 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
       );
     }
 
+    final groups = _groupByMonth(weights, (w) => w.timestamp);
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (int i = 0; i < weights.length; i++)
-          _buildWeightTile(
-            item: weights[i],
-            previous: i + 1 < weights.length ? weights[i + 1] : null,
-          ),
+        for (int g = 0; g < groups.length; g++) ...[
+          _buildWeightMonthHeader(groups, g),
+          for (int i = 0; i < groups[g].items.length; i++) ...[
+            () {
+              final item = groups[g].items[i];
+              // Bir önceki kronolojik kaydı bul (aynı ayda sonraki veya önceki ayın ilk kaydı).
+              WeightLog? previous;
+              if (i + 1 < groups[g].items.length) {
+                previous = groups[g].items[i + 1];
+              } else if (g + 1 < groups.length) {
+                previous = groups[g + 1].items.first;
+              }
+              return _buildWeightTile(item: item, previous: previous);
+            }(),
+          ],
+          const SizedBox(height: 6),
+        ],
       ],
+    );
+  }
+
+  Widget _buildWeightMonthHeader(
+    List<_MonthGroup<WeightLog>> groups,
+    int groupIndex,
+  ) {
+    final group = groups[groupIndex];
+    final latestInMonth = group.items.first.weightKg;
+    double? baseline;
+    if (groupIndex + 1 < groups.length) {
+      baseline = groups[groupIndex + 1].items.first.weightKg;
+    } else if (group.items.length >= 2) {
+      baseline = group.items.last.weightKg;
+    }
+    final double? monthDelta =
+        baseline != null ? (latestInMonth - baseline) : null;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+      child: Row(
+        children: [
+          Text(
+            group.title,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const Spacer(),
+          if (monthDelta != null) _DeltaPill(delta: monthDelta, unit: 'kg'),
+        ],
+      ),
     );
   }
 
@@ -331,15 +381,102 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
       );
     }
 
+    final groups = _groupByMonth(items, (m) => m.timestamp);
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (int i = 0; i < items.length; i++)
-          _buildMeasurementTile(
-            item: items[i],
-            previous: i + 1 < items.length ? items[i + 1] : null,
-          ),
+        for (int g = 0; g < groups.length; g++) ...[
+          _buildMeasurementMonthHeader(groups, g),
+          for (int i = 0; i < groups[g].items.length; i++) ...[
+            () {
+              final item = groups[g].items[i];
+              BodyMeasurementLog? previous;
+              if (i + 1 < groups[g].items.length) {
+                previous = groups[g].items[i + 1];
+              } else if (g + 1 < groups.length) {
+                previous = groups[g + 1].items.first;
+              }
+              return _buildMeasurementTile(item: item, previous: previous);
+            }(),
+          ],
+          const SizedBox(height: 6),
+        ],
       ],
     );
+  }
+
+  Widget _buildMeasurementMonthHeader(
+    List<_MonthGroup<BodyMeasurementLog>> groups,
+    int groupIndex,
+  ) {
+    final group = groups[groupIndex];
+    final latestWaist = group.items
+        .where((m) => m.waistCm != null)
+        .map((m) => m.waistCm!)
+        .firstOrNull;
+    double? baselineWaist;
+    if (groupIndex + 1 < groups.length) {
+      baselineWaist = groups[groupIndex + 1]
+          .items
+          .where((m) => m.waistCm != null)
+          .map((m) => m.waistCm!)
+          .firstOrNull;
+    } else {
+      final waists = group.items
+          .where((m) => m.waistCm != null)
+          .map((m) => m.waistCm!)
+          .toList();
+      if (waists.length >= 2) baselineWaist = waists.last;
+    }
+    final double? waistDelta = (latestWaist != null && baselineWaist != null)
+        ? (latestWaist - baselineWaist)
+        : null;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+      child: Row(
+        children: [
+          Text(
+            group.title,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const Spacer(),
+          if (waistDelta != null)
+            _DeltaPill(delta: waistDelta, unit: 'cm (bel)'),
+        ],
+      ),
+    );
+  }
+
+  List<_MonthGroup<T>> _groupByMonth<T>(
+    List<T> items,
+    DateTime Function(T) dateOf,
+  ) {
+    final groups = <_MonthGroup<T>>[];
+    for (final item in items) {
+      final dt = dateOf(item);
+      final title = formatMonthYearTr(dt);
+      if (groups.isEmpty ||
+          groups.last.year != dt.year ||
+          groups.last.month != dt.month) {
+        groups.add(
+          _MonthGroup<T>(
+            year: dt.year,
+            month: dt.month,
+            title: title,
+            items: [item],
+          ),
+        );
+      } else {
+        groups.last.items.add(item);
+      }
+    }
+    return groups;
   }
 
   Widget _buildMeasurementTile({
@@ -449,6 +586,20 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
   }
 }
 
+class _MonthGroup<T> {
+  const _MonthGroup({
+    required this.year,
+    required this.month,
+    required this.title,
+    required this.items,
+  });
+
+  final int year;
+  final int month;
+  final String title;
+  final List<T> items;
+}
+
 class _DeltaPill extends StatelessWidget {
   const _DeltaPill({required this.delta, required this.unit});
 
@@ -460,19 +611,12 @@ class _DeltaPill extends StatelessWidget {
     final isLoss = delta <= 0;
     final color = isLoss ? AppColors.positiveGreenLight : AppColors.warningAmber;
     final sign = delta > 0 ? '+' : (delta < 0 ? '-' : '');
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        '$sign${formatDecimal(delta.abs())} $unit',
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
+    return Text(
+      '$sign${formatDecimal(delta.abs())} $unit',
+      style: AppTextStyles.numeric(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: color,
       ),
     );
   }

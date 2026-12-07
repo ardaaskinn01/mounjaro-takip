@@ -51,8 +51,6 @@ class _WeightChartCardState extends State<WeightChartCard> {
         .reversed
         .toList();
 
-    final transitions = HealthMetrics.findDoseTransitions(widget.injectionsDesc);
-
     return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,8 +81,8 @@ class _WeightChartCardState extends State<WeightChartCard> {
                       ),
                       decoration: BoxDecoration(
                         color: selected
-                            ? AppColors.accentOrange
-                            : Colors.white.withValues(alpha: 0.06),
+                            ? AppColors.accentGreen
+                            : AppColors.cardSurfaceElevated,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
@@ -93,7 +91,7 @@ class _WeightChartCardState extends State<WeightChartCard> {
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: selected
-                              ? Colors.white
+                              ? AppColors.background
                               : AppColors.textSecondary,
                         ),
                       ),
@@ -120,24 +118,18 @@ class _WeightChartCardState extends State<WeightChartCard> {
               ),
             )
           else
-            _buildChart(filteredAsc, transitions),
+            _buildChart(filteredAsc),
           const SizedBox(height: 10),
           Row(
             children: [
-              _LegendItem(
+              const _LegendItem(
                 color: AppColors.positiveGreen,
                 label: 'Kilo (kg)',
               ),
               const SizedBox(width: 14),
               _LegendItem(
-                color: Colors.white54,
+                color: AppColors.textMuted,
                 label: 'Hedef (${formatDecimal(widget.targetWeightKg)} kg)',
-                dashed: true,
-              ),
-              const SizedBox(width: 14),
-              const _LegendItem(
-                color: AppColors.accentOrangeSoft,
-                label: 'Doz Geçişi',
                 dashed: true,
               ),
             ],
@@ -147,10 +139,7 @@ class _WeightChartCardState extends State<WeightChartCard> {
     );
   }
 
-  Widget _buildChart(
-    List<WeightLog> itemsAsc,
-    List<InjectionLog> transitions,
-  ) {
+  Widget _buildChart(List<WeightLog> itemsAsc) {
     final startDate = itemsAsc.first.timestamp;
     final endDate = itemsAsc.last.timestamp;
     final totalHours =
@@ -170,19 +159,16 @@ class _WeightChartCardState extends State<WeightChartCard> {
         .map((e) => e.weightKg)
         .fold<double>(widget.targetWeightKg, (a, b) => a > b ? a : b);
 
-    final minY = (minWeight - 2.0).floorToDouble();
-    final maxY = (maxWeight + 2.0).ceilToDouble();
-
-    final visibleTransitions = transitions
-        .where(
-          (t) =>
-              !t.timestamp.isBefore(startDate) &&
-              !t.timestamp.isAfter(endDate),
-        )
-        .toList();
+    final rawSpan = (maxWeight - minWeight).abs();
+    final double yStep = rawSpan <= 6
+        ? 1.0
+        : (rawSpan <= 14 ? 2.0 : (rawSpan <= 35 ? 5.0 : 10.0));
+    final minY = ((minWeight - yStep) / yStep).floor() * yStep;
+    final maxY = ((maxWeight + yStep) / yStep).ceil() * yStep;
+    final double xInterval = (totalHours / 2).clamp(24.0, 999999.0);
 
     return SizedBox(
-      height: 210,
+      height: 200,
       child: LineChart(
         LineChartData(
           minX: 0,
@@ -192,8 +178,9 @@ class _WeightChartCardState extends State<WeightChartCard> {
           gridData: FlGridData(
             show: true,
             drawVerticalLine: false,
+            horizontalInterval: yStep,
             getDrawingHorizontalLine: (v) => FlLine(
-              color: Colors.white.withValues(alpha: 0.06),
+              color: Colors.white.withValues(alpha: 0.05),
               strokeWidth: 1,
             ),
           ),
@@ -202,41 +189,11 @@ class _WeightChartCardState extends State<WeightChartCard> {
             horizontalLines: [
               HorizontalLine(
                 y: widget.targetWeightKg,
-                color: Colors.white54,
+                color: AppColors.textMuted,
                 strokeWidth: 1.2,
                 dashArray: [6, 4],
-                label: HorizontalLineLabel(
-                  show: true,
-                  alignment: Alignment.topRight,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: Colors.white70,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  labelResolver: (_) =>
-                      'Hedef ${formatDecimal(widget.targetWeightKg)}',
-                ),
               ),
             ],
-            verticalLines: visibleTransitions.map((t) {
-              return VerticalLine(
-                x: xFor(t.timestamp),
-                color: AppColors.accentOrangeSoft.withValues(alpha: 0.65),
-                strokeWidth: 1.2,
-                dashArray: [4, 4],
-                label: VerticalLineLabel(
-                  show: true,
-                  alignment: Alignment.topCenter,
-                  padding: const EdgeInsets.only(bottom: 4),
-                  style: const TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.accentOrangeSoft,
-                  ),
-                  labelResolver: (_) => formatDoseMg(t.doseMg),
-                ),
-              );
-            }).toList(),
           ),
           titlesData: FlTitlesData(
             topTitles:
@@ -247,28 +204,42 @@ class _WeightChartCardState extends State<WeightChartCard> {
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: 38,
-                getTitlesWidget: (val, meta) => Text(
-                  val.toInt().toString(),
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: AppColors.textMuted,
-                  ),
-                ),
+                interval: yStep,
+                getTitlesWidget: (val, meta) {
+                  if (val == meta.min || val == meta.max) {
+                    return const SizedBox.shrink();
+                  }
+                  return Text(
+                    val.toInt().toString(),
+                    style: AppTextStyles.numeric(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textMuted,
+                    ),
+                  );
+                },
               ),
             ),
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: 22,
-                interval: totalHours / 3,
+                interval: xInterval,
                 getTitlesWidget: (val, meta) {
+                  // Son etikete çok yakın ara etiketleri çakışmayı önlemek için gizle.
+                  if (val > 0 &&
+                      val < totalHours &&
+                      (totalHours - val) < xInterval * 0.45) {
+                    return const SizedBox.shrink();
+                  }
                   final dt = startDate.add(Duration(hours: val.round()));
                   return Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       '${dt.day}.${dt.month}',
-                      style: const TextStyle(
+                      style: AppTextStyles.numeric(
                         fontSize: 10,
+                        fontWeight: FontWeight.w500,
                         color: AppColors.textMuted,
                       ),
                     ),

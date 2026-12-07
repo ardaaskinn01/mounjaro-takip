@@ -99,25 +99,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 36),
               children: [
                 Center(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.accentOrange.withValues(alpha: 0.35),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: Image.asset(
-                        'assets/logo2.jpg',
-                        width: 84,
-                        height: 84,
-                        fit: BoxFit.cover,
-                      ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      'assets/logo2.jpg',
+                      width: 78,
+                      height: 78,
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),
@@ -167,7 +155,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ),
                               decoration: const InputDecoration(
                                 labelText: 'Başlangıç (kg)',
-                                hintText: 'Örn: 94,5',
                               ),
                               validator: (v) =>
                                   _validateWeight(v, 'başlangıç kilosu'),
@@ -183,7 +170,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ),
                               decoration: const InputDecoration(
                                 labelText: 'Güncel (kg)',
-                                hintText: 'Örn: 78,2',
                               ),
                               validator: (v) =>
                                   _validateWeight(v, 'güncel kilo'),
@@ -203,7 +189,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ),
                               decoration: const InputDecoration(
                                 labelText: 'Hedef Kilo (kg)',
-                                hintText: 'Örn: 65',
                               ),
                               validator: (v) =>
                                   _validateWeight(v, 'hedef kilo'),
@@ -219,7 +204,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ),
                               decoration: const InputDecoration(
                                 labelText: 'Boy (cm - ops.)',
-                                hintText: 'Örn: 168',
                               ),
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) return null;
@@ -389,7 +373,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   icon: const Icon(Icons.history_edu_rounded),
-                  label: const Text('Kaydet ve 8 Aylık Eski Notları Gir'),
+                  label: const Text('Kaydet ve Geçmişe Ait Veri Ekle'),
                 ),
               ],
             ),

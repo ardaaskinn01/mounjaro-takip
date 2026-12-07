@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:mounjaro/core/services/backup_service.dart';
 import 'package:mounjaro/core/utils/health_metrics.dart';
 import 'package:mounjaro/data/models/body_measurement_log.dart';
 import 'package:mounjaro/data/models/injection_log.dart';
@@ -136,5 +138,48 @@ void main() {
       ),
       2.5,
     );
+  });
+
+  test('Haftalık ortalama hız, tahmini hedef tarihi ve klinik rapor üretilir',
+      () async {
+    await initializeDateFormatting('tr_TR');
+    final now = DateTime(2026, 12, 7, 12, 0);
+    final profile = UserProfile(
+      startingWeightKg: 90,
+      targetWeightKg: 70,
+      heightCm: 170,
+      createdAt: now,
+      updatedAt: now,
+    );
+    // 10 haftada 10 kg düşüş -> -1,0 kg/hafta, kalan 10 kg -> 10 hafta sonra hedef
+    final weightsDesc = [
+      WeightLog(timestamp: now, weightKg: 80, createdAt: now),
+      WeightLog(
+        timestamp: now.subtract(const Duration(days: 70)),
+        weightKg: 90,
+        createdAt: now,
+      ),
+    ];
+
+    final summary = HealthMetrics.computeWeightSummary(
+      profile: profile,
+      weightsDesc: weightsDesc,
+      now: now,
+    );
+    expect(summary.weeklyAvgRateKg, closeTo(-1.0, 0.01));
+    expect(
+      summary.estimatedGoalDate,
+      now.add(const Duration(days: 70)),
+    );
+
+    final report = BackupService.buildClinicalSummaryText(
+      profile: profile,
+      weightsDesc: weightsDesc,
+      injectionsDesc: const [],
+      measurementsDesc: const [],
+      sideEffectsDesc: const [],
+    );
+    expect(report, contains('MOUNJARO TAKİP - KLİNİK ÖZET RAPORU'));
+    expect(report, contains('Haftalık Ortalama Hız'));
   });
 }

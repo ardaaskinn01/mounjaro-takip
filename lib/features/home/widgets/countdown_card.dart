@@ -14,11 +14,15 @@ class InjectionCountdownCard extends StatefulWidget {
     required this.profile,
     required this.injectionsDesc,
     required this.onLogInjectionTap,
+    this.onCardTap,
+    this.onEditStockTap,
   });
 
   final UserProfile profile;
   final List<InjectionLog> injectionsDesc;
   final VoidCallback onLogInjectionTap;
+  final VoidCallback? onCardTap;
+  final VoidCallback? onEditStockTap;
 
   @override
   State<InjectionCountdownCard> createState() => _InjectionCountdownCardState();
@@ -30,7 +34,7 @@ class _InjectionCountdownCardState extends State<InjectionCountdownCard> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() {});
     });
   }
@@ -53,32 +57,61 @@ class _InjectionCountdownCardState extends State<InjectionCountdownCard> {
     final hours = absDiff.inHours % 24;
     final minutes = absDiff.inMinutes % 60;
 
-    final (String badgeText, Color badgeColor, IconData badgeIcon) =
-        switch (info.status) {
-      InjectionCountdownStatus.dueToday => (
-          'Bugün Enjeksiyon Günü!',
-          AppColors.positiveGreen,
-          Icons.notifications_active_rounded,
-        ),
-      InjectionCountdownStatus.overdue => (
-          'Gecikti',
-          AppColors.dangerCoral,
-          Icons.warning_amber_rounded,
-        ),
-      InjectionCountdownStatus.scheduled => (
-          'Planlandı',
-          AppColors.accentOrangeSoft,
-          Icons.event_available_rounded,
-        ),
+    final String countdownText;
+    if (info.status == InjectionCountdownStatus.overdue) {
+      countdownText = days > 0 ? '$days gün $hours saat gecikti' : '$hours saat gecikti';
+    } else if (days > 0) {
+      countdownText = '$days gün $hours saat';
+    } else if (hours > 0) {
+      countdownText = '$hours saat $minutes dk';
+    } else {
+      countdownText = '$minutes dk';
+    }
+
+    final Color statusColor = switch (info.status) {
+      InjectionCountdownStatus.dueToday => AppColors.positiveGreen,
+      InjectionCountdownStatus.overdue => AppColors.warningAmber,
+      InjectionCountdownStatus.scheduled => AppColors.textPrimary,
     };
 
     final latestDose = widget.injectionsDesc.isNotEmpty
         ? widget.injectionsDesc.first.doseMg
         : widget.profile.currentDoseMg;
+    final remainingMg = widget.profile.remainingMg;
+    final int? remainingDoseCount = (remainingMg != null && latestDose > 0)
+        ? (remainingMg / latestDose).floor()
+        : null;
+    final DateTime? estimatedRunOutDate =
+        (remainingDoseCount != null && remainingDoseCount > 0)
+            ? (info.nextDueDate.isAfter(DateTime.now())
+                    ? info.nextDueDate
+                    : DateTime.now())
+                .add(
+                Duration(
+                  days: remainingDoseCount * widget.profile.injectionIntervalDays,
+                ),
+              )
+            : null;
 
-    return GlassCard(
-      gradient: AppGradients.heroCard,
-      borderColor: AppColors.accentOrange.withValues(alpha: 0.4),
+    final String stockText;
+    if (remainingMg == null) {
+      stockText = 'Eldeki: Miktar girilmedi';
+    } else if (remainingDoseCount == 0) {
+      stockText = 'Eldeki: ${formatDoseMg(remainingMg)} (Doza yetmiyor)';
+    } else {
+      final dateStr = estimatedRunOutDate != null
+          ? ' • ~${formatShortDateTr(estimatedRunOutDate)} bitiş'
+          : '';
+      stockText =
+          'Eldeki: ${formatDoseMg(remainingMg)} ($remainingDoseCount doz$dateStr)';
+    }
+    final bool isLowStock =
+        remainingDoseCount != null && remainingDoseCount <= 1;
+
+    return InkWell(
+      onTap: widget.onCardTap,
+      borderRadius: BorderRadius.circular(16),
+      child: GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -87,155 +120,102 @@ class _InjectionCountdownCardState extends State<InjectionCountdownCard> {
               const Text(
                 'Sonraki Enjeksiyon',
                 style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white70,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
                 ),
               ),
               const Spacer(),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: badgeColor.withValues(alpha: 0.6)),
+              Text(
+                formatDoseMg(latestDose),
+                style: AppTextStyles.numeric(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.positiveGreen,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              ),
+              if (widget.onCardTap != null) ...[
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 16,
+                  color: AppColors.textMuted,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(badgeIcon, size: 14, color: badgeColor),
-                    const SizedBox(width: 5),
                     Text(
-                      badgeText,
-                      style: TextStyle(
-                        fontSize: 12,
+                      countdownText,
+                      style: AppTextStyles.numeric(
+                        fontSize: 24,
                         fontWeight: FontWeight.w700,
-                        color: badgeColor,
+                        color: statusColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      formatDateTimeTr(info.nextDueDate),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              _TimeUnitBox(value: days.toString(), label: 'Gün'),
-              const SizedBox(width: 10),
-              _TimeUnitBox(
-                value: hours.toString().padLeft(2, '0'),
-                label: 'Saat',
-              ),
-              const SizedBox(width: 10),
-              _TimeUnitBox(
-                value: minutes.toString().padLeft(2, '0'),
-                label: 'Dakika',
-              ),
-              const Spacer(),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    formatDoseMg(latestDose),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                  Text(
-                    info.status == InjectionCountdownStatus.overdue
-                        ? 'geçen süre'
-                        : 'kalan süre',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.white60,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              const Icon(
-                Icons.schedule_rounded,
-                size: 16,
-                color: Colors.white70,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  formatDateTimeTr(info.nextDueDate),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Colors.white70,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              TextButton.icon(
+              const SizedBox(width: 12),
+              ElevatedButton(
                 onPressed: widget.onLogInjectionTap,
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: Colors.black26,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
                   ),
                 ),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Enjeksiyon Gir'),
+                child: const Text('Enjeksiyon Ekle'),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TimeUnitBox extends StatelessWidget {
-  const _TimeUnitBox({required this.value, required this.label});
-
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 58,
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.black26,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-              height: 1.1,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11,
-              color: Colors.white60,
+          const SizedBox(height: 14),
+          const Divider(color: AppColors.cardBorder, height: 1),
+          const SizedBox(height: 12),
+          InkWell(
+            onTap: widget.onEditStockTap,
+            borderRadius: BorderRadius.circular(8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    stockText,
+                    style: AppTextStyles.numeric(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: isLowStock
+                          ? AppColors.warningAmber
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Text(
+                  'Düzenle',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
+      ),
       ),
     );
   }

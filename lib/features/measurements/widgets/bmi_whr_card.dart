@@ -33,7 +33,7 @@ class BmiWhrCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   bmi != null ? formatDecimal(bmi!) : 'Boy girilmedi',
-                  style: TextStyle(
+                  style: AppTextStyles.numeric(
                     fontSize: bmi != null ? 20 : 14,
                     fontWeight: FontWeight.w800,
                     color: bmi != null
@@ -72,11 +72,11 @@ class BmiWhrCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   whr != null ? formatDecimal(whr!, decimals: 2) : 'Ölçüm yok',
-                  style: TextStyle(
+                  style: AppTextStyles.numeric(
                     fontSize: whr != null ? 20 : 14,
                     fontWeight: FontWeight.w800,
                     color: whr != null
-                        ? AppColors.accentOrangeSoft
+                        ? AppColors.positiveGreen
                         : AppColors.textMuted,
                   ),
                 ),

@@ -93,7 +93,7 @@ class AppDrawer extends StatelessWidget {
                 ),
                 title: const Text('Geçmişten Hızlı Giriş'),
                 subtitle: const Text(
-                  '8 aylık eski notları seri şekilde ekle',
+                  'Geçmişe ait verilerini seri şekilde ekle',
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
                 onTap: () {
