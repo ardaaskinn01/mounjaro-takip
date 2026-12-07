@@ -29,44 +29,56 @@ class NotificationService {
   Future<void> init() async {
     if (_initialized || !_isMobilePlatform) return;
 
-    tz_data.initializeTimeZones();
     try {
-      tz.setLocalLocation(tz.getLocation('Europe/Istanbul'));
-    } catch (_) {
-      tz.setLocalLocation(tz.UTC);
+      tz_data.initializeTimeZones();
+      try {
+        tz.setLocalLocation(tz.getLocation('Europe/Istanbul'));
+      } catch (_) {
+        tz.setLocalLocation(tz.UTC);
+      }
+
+      // Başlangıçta izin penceresi açmamak için request* false tutulur;
+      // izinler yalnızca kullanıcı kurulumu tamamladığında veya hatırlatıcı açtığında istenir.
+      const darwinSettings = DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      );
+      const androidSettings =
+          AndroidInitializationSettings('@mipmap/ic_launcher');
+
+      await _plugin.initialize(
+        const InitializationSettings(
+          iOS: darwinSettings,
+          macOS: darwinSettings,
+          android: androidSettings,
+        ),
+      );
+      _initialized = true;
+    } catch (e) {
+      debugPrint('NotificationService.init error: $e');
     }
-
-    const darwinSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-    );
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-
-    await _plugin.initialize(
-      const InitializationSettings(
-        iOS: darwinSettings,
-        macOS: darwinSettings,
-        android: androidSettings,
-      ),
-    );
-    _initialized = true;
   }
 
   Future<bool> requestPermissions() async {
     if (!_isMobilePlatform) return false;
-    await init();
-    if (Platform.isIOS) {
-      final iosImpl = _plugin.resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin>();
-      return (await iosImpl?.requestPermissions(
-            alert: true,
-            badge: true,
-            sound: true,
-          )) ??
-          false;
+    try {
+      await init();
+      if (Platform.isIOS) {
+        final iosImpl = _plugin.resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>();
+        return (await iosImpl?.requestPermissions(
+              alert: true,
+              badge: true,
+              sound: true,
+            )) ??
+            false;
+      }
+      return true;
+    } catch (e) {
+      debugPrint('NotificationService.requestPermissions error: $e');
+      return false;
     }
-    return true;
   }
 
   NotificationDetails get _details => const NotificationDetails(
@@ -91,98 +103,109 @@ class NotificationService {
     required InjectionLog? latestInjection,
   }) async {
     if (!_isMobilePlatform) return;
-    await init();
+    try {
+      await init();
+      if (!_initialized) return;
 
-    await _plugin.cancel(_injectionDueId);
-    await _plugin.cancel(_dayBeforeId);
-    await _plugin.cancel(_weeklyWeighInId);
+      await _plugin.cancel(_injectionDueId);
+      await _plugin.cancel(_dayBeforeId);
+      await _plugin.cancel(_weeklyWeighInId);
 
-    if (!profile.reminderEnabled) return;
+      if (!profile.reminderEnabled) return;
 
-    final nextInjection = _computeNextInjectionDate(profile, latestInjection);
-    final nextSiteLabel =
-        (latestInjection?.site.nextRecommended() ?? InjectionSite.rightAbdomen)
-            .label;
-    final doseText =
-        formatDoseMg(latestInjection?.doseMg ?? profile.currentDoseMg);
+      final nextInjection =
+          _computeNextInjectionDate(profile, latestInjection);
+      final nextSiteLabel = (latestInjection?.site.nextRecommended() ??
+              InjectionSite.rightAbdomen)
+          .label;
+      final doseText =
+          formatDoseMg(latestInjection?.doseMg ?? profile.currentDoseMg);
 
-    // 1. Enjeksiyon Günü & Saati Hatırlatıcısı
-    await _plugin.zonedSchedule(
-      _injectionDueId,
-      'Mounjaro Enjeksiyon Zamanı',
-      '$doseText dozun için enjeksiyon saati geldi. Önerilen bölge: $nextSiteLabel',
-      nextInjection,
-      _details,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: profile.injectionIntervalDays == 7
-          ? DateTimeComponents.dayOfWeekAndTime
-          : null,
-    );
+      // 1. Enjeksiyon Günü & Saati Hatırlatıcısı
+      await _plugin.zonedSchedule(
+        _injectionDueId,
+        'Mounjaro Enjeksiyon Zamanı',
+        '$doseText dozun için enjeksiyon saati geldi. Önerilen bölge: $nextSiteLabel',
+        nextInjection,
+        _details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: profile.injectionIntervalDays == 7
+            ? DateTimeComponents.dayOfWeekAndTime
+            : null,
+      );
 
-    // 2. 1 Gün Önce Hatırlatıcısı
-    if (profile.reminderDayBeforeEnabled) {
-      final dayBefore = nextInjection.subtract(const Duration(days: 1));
-      if (dayBefore.isAfter(tz.TZDateTime.now(tz.local))) {
-        await _plugin.zonedSchedule(
-          _dayBeforeId,
-          'Yarın Mounjaro Günü',
-          'Yarın ${formatTimeHm(profile.preferredInjectionHour, profile.preferredInjectionMinute)} için $doseText enjeksiyonun planlı.',
-          dayBefore,
-          _details,
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
-          matchDateTimeComponents: profile.injectionIntervalDays == 7
-              ? DateTimeComponents.dayOfWeekAndTime
-              : null,
-        );
+      // 2. 1 Gün Önce Hatırlatıcısı
+      if (profile.reminderDayBeforeEnabled) {
+        final dayBefore = nextInjection.subtract(const Duration(days: 1));
+        if (dayBefore.isAfter(tz.TZDateTime.now(tz.local))) {
+          await _plugin.zonedSchedule(
+            _dayBeforeId,
+            'Yarın Mounjaro Günü',
+            'Yarın ${formatTimeHm(profile.preferredInjectionHour, profile.preferredInjectionMinute)} için $doseText enjeksiyonun planlı.',
+            dayBefore,
+            _details,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            uiLocalNotificationDateInterpretation:
+                UILocalNotificationDateInterpretation.absoluteTime,
+            matchDateTimeComponents: profile.injectionIntervalDays == 7
+                ? DateTimeComponents.dayOfWeekAndTime
+                : null,
+          );
+        }
       }
-    }
 
-    // 3. Ek Bildirim: Haftalık Tartım & Ölçü Hatırlatıcısı (tercih edilen gün sabah 09:00)
-    final weighInTime = _nextWeekdayAt(
-      weekday: profile.preferredInjectionWeekday,
-      hour: 9,
-      minute: 0,
-    );
-    await _plugin.zonedSchedule(
-      _weeklyWeighInId,
-      'Haftalık Kilo & Ölçü Takibi',
-      'Sabah güncel kilonu ve bel/basen ölçünü kaydetmeyi unutma.',
-      weighInTime,
-      _details,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-      matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-    );
+      // 3. Ek Bildirim: Haftalık Tartım & Ölçü Hatırlatıcısı (tercih edilen gün sabah 09:00)
+      final weighInTime = _nextWeekdayAt(
+        weekday: profile.preferredInjectionWeekday,
+        hour: 9,
+        minute: 0,
+      );
+      await _plugin.zonedSchedule(
+        _weeklyWeighInId,
+        'Haftalık Kilo & Ölçü Takibi',
+        'Sabah güncel kilonu ve bel/basen ölçünü kaydetmeyi unutma.',
+        weighInTime,
+        _details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      );
+    } catch (e) {
+      debugPrint('NotificationService.rescheduleAll error: $e');
+    }
   }
 
   /// Yeni enjeksiyon girildiğinde 24 saat sonrası için su ve yan etki kontrol bildirimi planlar.
   Future<void> schedulePostInjectionCheck(InjectionLog injection) async {
     if (!_isMobilePlatform) return;
-    await init();
-    await _plugin.cancel(_postInjectionCheckId);
+    try {
+      await init();
+      if (!_initialized) return;
+      await _plugin.cancel(_postInjectionCheckId);
 
-    final now = tz.TZDateTime.now(tz.local);
-    final checkTime = tz.TZDateTime.from(
-      injection.timestamp.add(const Duration(hours: 24)),
-      tz.local,
-    );
-
-    if (checkTime.isAfter(now)) {
-      await _plugin.zonedSchedule(
-        _postInjectionCheckId,
-        'Enjeksiyon Sonrası Kontrol',
-        'Su tüketimini ihmal etme! Bugün kendini nasıl hissediyorsun? Gerekirse yan etki kaydı ekleyebilirsin.',
-        checkTime,
-        _details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
+      final now = tz.TZDateTime.now(tz.local);
+      final checkTime = tz.TZDateTime.from(
+        injection.timestamp.add(const Duration(hours: 24)),
+        tz.local,
       );
+
+      if (checkTime.isAfter(now)) {
+        await _plugin.zonedSchedule(
+          _postInjectionCheckId,
+          'Enjeksiyon Sonrası Kontrol',
+          'Su tüketimini ihmal etme! Bugün kendini nasıl hissediyorsun? Gerekirse yan etki kaydı ekleyebilirsin.',
+          checkTime,
+          _details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+        );
+      }
+    } catch (e) {
+      debugPrint('NotificationService.schedulePostInjectionCheck error: $e');
     }
   }
 

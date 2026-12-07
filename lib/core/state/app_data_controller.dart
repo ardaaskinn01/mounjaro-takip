@@ -17,6 +17,7 @@ class AppDataController extends ChangeNotifier {
   final MounjaroRepository _repo;
 
   bool _isLoading = true;
+  String? _loadError;
   UserProfile? _profile;
   List<InjectionLog> _injections = const [];
   List<WeightLog> _weights = const [];
@@ -26,8 +27,10 @@ class AppDataController extends ChangeNotifier {
   MilestoneBadge? _pendingCelebration;
 
   bool get isLoading => _isLoading;
+  String? get loadError => _loadError;
   UserProfile? get profile => _profile;
-  bool get needsOnboarding => !_isLoading && _profile == null;
+  bool get needsOnboarding =>
+      !_isLoading && _loadError == null && _profile == null;
   MilestoneBadge? get pendingCelebration => _pendingCelebration;
 
   void dismissCelebration() {
@@ -51,24 +54,31 @@ class AppDataController extends ChangeNotifier {
 
   Future<void> loadAll() async {
     _isLoading = true;
+    _loadError = null;
     notifyListeners();
 
-    final results = await Future.wait([
-      _repo.getUserProfile(),
-      _repo.getInjections(),
-      _repo.getWeights(),
-      _repo.getMeasurements(),
-      _repo.getSideEffects(),
-    ]);
+    try {
+      final results = await Future.wait([
+        _repo.getUserProfile(),
+        _repo.getInjections(),
+        _repo.getWeights(),
+        _repo.getMeasurements(),
+        _repo.getSideEffects(),
+      ]);
 
-    _profile = results[0] as UserProfile?;
-    _injections = results[1] as List<InjectionLog>;
-    _weights = results[2] as List<WeightLog>;
-    _measurements = results[3] as List<BodyMeasurementLog>;
-    _sideEffects = results[4] as List<SideEffectLog>;
-    _isLoading = false;
-    _knownUnlockedIds ??= _computeUnlockedIds();
-    notifyListeners();
+      _profile = results[0] as UserProfile?;
+      _injections = results[1] as List<InjectionLog>;
+      _weights = results[2] as List<WeightLog>;
+      _measurements = results[3] as List<BodyMeasurementLog>;
+      _sideEffects = results[4] as List<SideEffectLog>;
+      _knownUnlockedIds ??= _computeUnlockedIds();
+    } catch (e) {
+      debugPrint('AppDataController.loadAll error: $e');
+      _loadError = 'Veriler yüklenirken bir sorun oluştu.';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   Set<String> _computeUnlockedIds() {
@@ -213,6 +223,27 @@ class AppDataController extends ChangeNotifier {
 
   Future<void> deleteInjection(int id) async {
     await _repo.deleteInjection(id);
+    _injections = await _repo.getInjections();
+    notifyListeners();
+    await _rescheduleNotifications();
+  }
+
+  /// Haftalık enjeksiyon sihirbazındaki toplu ekleme, güncelleme ve silmeleri
+  /// tek seferde işler (stoktan düşmez, en sonda bildirimleri bir kez günceller).
+  Future<void> syncWizardInjections({
+    required List<InjectionLog> toInsert,
+    required List<InjectionLog> toUpdate,
+    required List<int> toDeleteIds,
+  }) async {
+    for (final item in toInsert) {
+      await _repo.insertInjection(item);
+    }
+    for (final item in toUpdate) {
+      await _repo.updateInjection(item);
+    }
+    for (final id in toDeleteIds) {
+      await _repo.deleteInjection(id);
+    }
     _injections = await _repo.getInjections();
     notifyListeners();
     await _rescheduleNotifications();

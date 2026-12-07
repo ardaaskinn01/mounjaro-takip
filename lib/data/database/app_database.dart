@@ -33,12 +33,16 @@ class AppDatabase {
     int oldVersion,
     int newVersion,
   ) async {
-    if (oldVersion < 2) {
+    final columns = await db.rawQuery('PRAGMA table_info(user_profile)');
+    final columnNames =
+        columns.map((row) => row['name']?.toString()).whereType<String>().toSet();
+
+    if (oldVersion < 2 && !columnNames.contains('remaining_doses')) {
       await db.execute(
         'ALTER TABLE user_profile ADD COLUMN remaining_doses INTEGER',
       );
     }
-    if (oldVersion < 3) {
+    if (oldVersion < 3 && !columnNames.contains('remaining_mg')) {
       await db.execute(
         'ALTER TABLE user_profile ADD COLUMN remaining_mg REAL',
       );
