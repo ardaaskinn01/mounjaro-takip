@@ -18,6 +18,7 @@ class HomeScreen extends StatelessWidget {
     this.onOpenDrawer,
     this.onOpenSettings,
     this.onOpenQuickBackfill,
+    this.onOpenSupplements,
   });
 
   final AppDataController controller;
@@ -25,6 +26,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? onOpenDrawer;
   final VoidCallback? onOpenSettings;
   final VoidCallback? onOpenQuickBackfill;
+  final VoidCallback? onOpenSupplements;
 
   @override
   Widget build(BuildContext context) {
@@ -146,6 +148,46 @@ class HomeScreen extends StatelessWidget {
               weightsDesc: controller.weights,
               onSeeAllTap: () => onNavigateTab?.call(2),
             ),
+            if (onOpenSupplements != null) ...[
+              const SizedBox(height: 14),
+              InkWell(
+                onTap: onOpenSupplements,
+                borderRadius: BorderRadius.circular(16),
+                child: GlassCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.medication_outlined,
+                        size: 20,
+                        color: AppColors.accentPink,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          controller.supplements.isEmpty
+                              ? 'Takviye Hatırlatıcıları (D Vitamini, Demir...)'
+                              : 'Takviyeler: ${controller.supplements.where((s) => s.enabled).length} aktif hatırlatıcı',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: AppColors.textMuted,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -1,33 +1,44 @@
 import 'package:flutter/material.dart';
 
-/// Sakin, mat koyu zemin ve adaçayı/zümrüt yeşili vurgulu tasarım sistemi.
+/// Tatlı, pespembe pastel tonlu ve pozitif verilerde ferah yeşil
+/// vurgulu tasarım sistemi.
 class AppColors {
   AppColors._();
 
-  // Zemin ve mat kart yüzeyleri
-  static const Color background = Color(0xFF0D1110);
-  static const Color navBarSurface = Color(0xFF111514);
-  static const Color cardSurface = Color(0xFF181E1C);
-  static const Color cardSurfaceElevated = Color(0xFF1F2724);
-  static const Color cardBorder = Color(0xFF242C29);
+  // Pespembe pastel zemin ve kart yüzeyleri
+  static const Color background = Color(0xFFFFF0F6);
+  static const Color backgroundBottom = Color(0xFFFFE4F0);
+  static const Color navBarSurface = Color(0xFFFFF7FA);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color cardSurfaceElevated = Color(0xFFFFE8F2);
+  static const Color cardBorder = Color(0xFFFBCFE8);
 
-  // Yeşil vurgular
-  static const Color accentGreen = Color(0xFF10B981);
-  static const Color positiveGreen = Color(0xFF34D399);
-  static const Color positiveGreenLight = Color(0xFF6EE7B7);
-  static const Color warningAmber = Color(0xFFF59E0B);
-  static const Color dangerCoral = Color(0xFFF87171);
+  // Tatlı pembe & pastel vurgular
+  static const Color accentPink = Color(0xFFEC4899);
+  static const Color accentPinkSoft = Color(0xFFF472B6);
+  static const Color accentLilac = Color(0xFFC084FC);
+  static const Color accentPeach = Color(0xFFFB923C);
 
-  // Metinler
-  static const Color textPrimary = Color(0xFFF5F7F6);
-  static const Color textSecondary = Color(0xFF9CA8A3);
-  static const Color textMuted = Color(0xFF6B7772);
+  // Pozitif / motive edici veriler için ferah açık yeşil tonlar
+  static const Color positiveGreen = Color(0xFF10B981);
+  static const Color positiveGreenLight = Color(0xFF059669);
+  static const Color positiveGreenBg = Color(0xFFD1FAE5);
 
-  // Geriye dönük uyumluluk takma adları (tüm ekranlar yeşil palete döner)
+  // Uyarı ve hata tonları
+  static const Color warningAmber = Color(0xFFD97706);
+  static const Color dangerCoral = Color(0xFFE11D48);
+
+  // Sıcak koyu erik/gül metin tonları (yüksek okunabilirlik)
+  static const Color textPrimary = Color(0xFF3B1D2E);
+  static const Color textSecondary = Color(0xFF7D536B);
+  static const Color textMuted = Color(0xFFA67F95);
+
+  // Geriye dönük uyumluluk takma adları
+  static const Color accentGreen = accentPink;
   static const Color espressoBlack = cardSurfaceElevated;
   static const Color obsidianBlack = background;
-  static const Color accentOrange = accentGreen;
-  static const Color accentOrangeSoft = positiveGreen;
+  static const Color accentOrange = accentPink;
+  static const Color accentOrangeSoft = accentPinkSoft;
 }
 
 class AppGradients {
@@ -38,7 +49,7 @@ class AppGradients {
     end: Alignment.bottomCenter,
     colors: [
       AppColors.background,
-      AppColors.background,
+      AppColors.backgroundBottom,
     ],
   );
 
@@ -46,8 +57,8 @@ class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF1B2723),
-      Color(0xFF181E1C),
+      Color(0xFFFFFFFF),
+      Color(0xFFFFF0F7),
     ],
   );
 
@@ -55,8 +66,8 @@ class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0x1F34D399),
-      Color(0xFF181E1C),
+      Color(0xFFE8FFF4),
+      Color(0xFFFFFFFF),
     ],
   );
 }
@@ -87,15 +98,15 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get darkTheme {
-    final base = ThemeData.dark(useMaterial3: true);
+    final base = ThemeData.light(useMaterial3: true);
     return base.copyWith(
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.background,
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.accentGreen,
-        onPrimary: AppColors.background,
-        secondary: AppColors.positiveGreen,
-        onSecondary: AppColors.background,
+      colorScheme: const ColorScheme.light(
+        primary: AppColors.accentPink,
+        onPrimary: Colors.white,
+        secondary: AppColors.accentPinkSoft,
+        onSecondary: Colors.white,
         surface: AppColors.cardSurface,
         onSurface: AppColors.textPrimary,
         error: AppColors.dangerCoral,
@@ -107,6 +118,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: 'PlusJakartaSans',
           color: AppColors.textPrimary,
           fontSize: 21,
           fontWeight: FontWeight.w700,
@@ -119,7 +131,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           side: const BorderSide(color: AppColors.cardBorder, width: 1),
         ),
       ),
@@ -136,29 +148,30 @@ class AppTheme {
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.cardBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.cardBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           borderSide:
-              const BorderSide(color: AppColors.positiveGreen, width: 1.5),
+              const BorderSide(color: AppColors.accentPink, width: 1.5),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accentGreen,
-          foregroundColor: AppColors.background,
+          backgroundColor: AppColors.accentPink,
+          foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
           textStyle: const TextStyle(
+            fontFamily: 'PlusJakartaSans',
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
@@ -167,21 +180,22 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.navBarSurface,
         elevation: 0,
-        height: 64,
-        indicatorColor: Colors.transparent,
+        height: 66,
+        indicatorColor: AppColors.cardSurfaceElevated,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return TextStyle(
+            fontFamily: 'PlusJakartaSans',
             fontSize: 11,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected ? AppColors.positiveGreen : AppColors.textMuted,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected ? AppColors.accentPink : AppColors.textMuted,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 23,
-            color: isSelected ? AppColors.positiveGreen : AppColors.textMuted,
+            color: isSelected ? AppColors.accentPink : AppColors.textMuted,
           );
         }),
       ),

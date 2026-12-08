@@ -91,7 +91,7 @@ class _WeightChartCardState extends State<WeightChartCard> {
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: selected
-                              ? AppColors.background
+                              ? Colors.white
                               : AppColors.textSecondary,
                         ),
                       ),
@@ -180,7 +180,7 @@ class _WeightChartCardState extends State<WeightChartCard> {
             drawVerticalLine: false,
             horizontalInterval: yStep,
             getDrawingHorizontalLine: (v) => FlLine(
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.cardBorder.withValues(alpha: 0.6),
               strokeWidth: 1,
             ),
           ),

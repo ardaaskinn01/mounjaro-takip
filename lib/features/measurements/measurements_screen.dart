@@ -160,11 +160,16 @@ class _MeasurementsScreenState extends State<MeasurementsScreen> {
             style: ButtonStyle(
               backgroundColor: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) {
-                  return AppColors.accentOrange;
+                  return AppColors.accentPink;
                 }
                 return AppColors.cardSurface;
               }),
-              foregroundColor: WidgetStateProperty.all(Colors.white),
+              foregroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return Colors.white;
+                }
+                return AppColors.textSecondary;
+              }),
             ),
             segments: [
               ButtonSegment(

@@ -2,6 +2,7 @@ import 'package:mounjaro/data/database/app_database.dart';
 import 'package:mounjaro/data/models/body_measurement_log.dart';
 import 'package:mounjaro/data/models/injection_log.dart';
 import 'package:mounjaro/data/models/side_effect_log.dart';
+import 'package:mounjaro/data/models/supplement_reminder.dart';
 import 'package:mounjaro/data/models/user_profile.dart';
 import 'package:mounjaro/data/models/weight_log.dart';
 import 'package:sqflite/sqflite.dart';
@@ -209,6 +210,43 @@ class MounjaroRepository {
   }
 
   // ---------------------------------------------------------------------------
+  // SUPPLEMENT REMINDERS (TAKVİYELER)
+  // ---------------------------------------------------------------------------
+
+  Future<List<SupplementReminder>> getSupplements() async {
+    final db = await _db;
+    final rows = await db.query(
+      'supplement_reminders',
+      orderBy: 'created_at ASC',
+    );
+    return rows.map(SupplementReminder.fromMap).toList();
+  }
+
+  Future<SupplementReminder> insertSupplement(SupplementReminder item) async {
+    final db = await _db;
+    final id = await db.insert('supplement_reminders', item.toMap());
+    return item.copyWith(id: id);
+  }
+
+  Future<int> updateSupplement(SupplementReminder item) async {
+    if (item.id == null) {
+      throw ArgumentError('Güncellenecek takviye kaydının id değeri yok.');
+    }
+    final db = await _db;
+    return db.update(
+      'supplement_reminders',
+      item.toMap(),
+      where: 'id = ?',
+      whereArgs: [item.id],
+    );
+  }
+
+  Future<int> deleteSupplement(int id) async {
+    final db = await _db;
+    return db.delete('supplement_reminders', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ---------------------------------------------------------------------------
   // BACKUP & RESTORE (LOKAL JSON)
   // ---------------------------------------------------------------------------
 
@@ -218,6 +256,7 @@ class MounjaroRepository {
     final weights = await getWeights(descending: false);
     final measurements = await getMeasurements(descending: false);
     final sideEffects = await getSideEffects(descending: false);
+    final supplements = await getSupplements();
 
     return {
       'schemaVersion': AppDatabase.databaseVersion,
@@ -227,6 +266,7 @@ class MounjaroRepository {
       'weights': weights.map((e) => e.toJson()).toList(),
       'measurements': measurements.map((e) => e.toJson()).toList(),
       'sideEffects': sideEffects.map((e) => e.toJson()).toList(),
+      'supplements': supplements.map((e) => e.toJson()).toList(),
     };
   }
 
@@ -242,6 +282,7 @@ class MounjaroRepository {
         await txn.delete('weight_logs');
         await txn.delete('body_measurement_logs');
         await txn.delete('side_effect_logs');
+        await txn.delete('supplement_reminders');
       }
 
       if (data['profile'] is Map<String, dynamic>) {
@@ -280,6 +321,15 @@ class MounjaroRepository {
       for (final item in sideEffects) {
         await txn.insert('side_effect_logs', item.copyWith(id: null).toMap());
       }
+
+      final supplements = (data['supplements'] as List<dynamic>? ?? [])
+          .map((e) => SupplementReminder.fromJson(e as Map<String, dynamic>));
+      for (final item in supplements) {
+        await txn.insert(
+          'supplement_reminders',
+          item.copyWith(id: null).toMap(),
+        );
+      }
     });
   }
 
@@ -291,6 +341,7 @@ class MounjaroRepository {
       await txn.delete('weight_logs');
       await txn.delete('body_measurement_logs');
       await txn.delete('side_effect_logs');
+      await txn.delete('supplement_reminders');
     });
   }
 

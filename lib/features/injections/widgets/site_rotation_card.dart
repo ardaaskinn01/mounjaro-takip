@@ -46,7 +46,7 @@ class SiteRotationCard extends StatelessWidget {
                     fontWeight:
                         isRecommended ? FontWeight.w700 : FontWeight.w500,
                     color: isRecommended
-                        ? AppColors.positiveGreen
+                        ? AppColors.accentPink
                         : AppColors.textPrimary,
                   ),
                 ),
@@ -56,7 +56,7 @@ class SiteRotationCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.positiveGreen,
+                          color: AppColors.accentPink,
                         ),
                       )
                     : (isLast
@@ -110,7 +110,7 @@ class SiteRotationCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.positiveGreen,
+                      color: AppColors.accentPink,
                     ),
                   ),
                 ],

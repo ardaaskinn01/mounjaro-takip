@@ -7,6 +7,7 @@ import 'package:mounjaro/core/theme/app_theme.dart';
 import 'package:mounjaro/data/models/body_measurement_log.dart';
 import 'package:mounjaro/data/models/injection_log.dart';
 import 'package:mounjaro/data/models/side_effect_log.dart';
+import 'package:mounjaro/data/models/supplement_reminder.dart';
 import 'package:mounjaro/data/models/user_profile.dart';
 import 'package:mounjaro/data/models/weight_log.dart';
 import 'package:mounjaro/data/repositories/mounjaro_repository.dart';
@@ -93,6 +94,9 @@ class _WizardFakeRepo extends MounjaroRepository {
     bool descending = true,
   }) async =>
       [];
+
+  @override
+  Future<List<SupplementReminder>> getSupplements() async => [];
 }
 
 void main() {

@@ -5,6 +5,7 @@ import 'package:mounjaro/core/utils/health_metrics.dart';
 import 'package:mounjaro/data/models/body_measurement_log.dart';
 import 'package:mounjaro/data/models/injection_log.dart';
 import 'package:mounjaro/data/models/side_effect_log.dart';
+import 'package:mounjaro/data/models/supplement_reminder.dart';
 import 'package:mounjaro/data/models/user_profile.dart';
 import 'package:mounjaro/data/models/weight_log.dart';
 import 'package:mounjaro/data/repositories/mounjaro_repository.dart';
@@ -23,6 +24,7 @@ class AppDataController extends ChangeNotifier {
   List<WeightLog> _weights = const [];
   List<BodyMeasurementLog> _measurements = const [];
   List<SideEffectLog> _sideEffects = const [];
+  List<SupplementReminder> _supplements = const [];
   Set<String>? _knownUnlockedIds;
   MilestoneBadge? _pendingCelebration;
 
@@ -42,6 +44,7 @@ class AppDataController extends ChangeNotifier {
   List<WeightLog> get weights => _weights;
   List<BodyMeasurementLog> get measurements => _measurements;
   List<SideEffectLog> get sideEffects => _sideEffects;
+  List<SupplementReminder> get supplements => _supplements;
 
   /// En güncel kilo kaydı; yoksa profildeki başlangıç kilosunu döndürür.
   double? get currentWeightKg {
@@ -64,6 +67,7 @@ class AppDataController extends ChangeNotifier {
         _repo.getWeights(),
         _repo.getMeasurements(),
         _repo.getSideEffects(),
+        _repo.getSupplements(),
       ]);
 
       _profile = results[0] as UserProfile?;
@@ -71,6 +75,7 @@ class AppDataController extends ChangeNotifier {
       _weights = results[2] as List<WeightLog>;
       _measurements = results[3] as List<BodyMeasurementLog>;
       _sideEffects = results[4] as List<SideEffectLog>;
+      _supplements = results[5] as List<SupplementReminder>;
       _knownUnlockedIds ??= _computeUnlockedIds();
     } catch (e) {
       debugPrint('AppDataController.loadAll error: $e');
@@ -315,5 +320,28 @@ class AppDataController extends ChangeNotifier {
     await _repo.deleteSideEffect(id);
     _sideEffects = await _repo.getSideEffects();
     notifyListeners();
+  }
+
+  Future<SupplementReminder> addSupplement(SupplementReminder item) async {
+    final saved = await _repo.insertSupplement(item);
+    _supplements = await _repo.getSupplements();
+    notifyListeners();
+    await NotificationService.instance.requestPermissions();
+    await NotificationService.instance.rescheduleSupplements(_supplements);
+    return saved;
+  }
+
+  Future<void> updateSupplement(SupplementReminder item) async {
+    await _repo.updateSupplement(item);
+    _supplements = await _repo.getSupplements();
+    notifyListeners();
+    await NotificationService.instance.rescheduleSupplements(_supplements);
+  }
+
+  Future<void> deleteSupplement(int id) async {
+    await _repo.deleteSupplement(id);
+    _supplements = await _repo.getSupplements();
+    notifyListeners();
+    await NotificationService.instance.rescheduleSupplements(_supplements);
   }
 }

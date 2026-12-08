@@ -125,7 +125,7 @@ class _InjectionsScreenState extends State<InjectionsScreen> {
                   onPressed: widget.onOpenQuickBackfill,
                   child: const Text(
                     'Hızlı Geçmiş',
-                    style: TextStyle(color: AppColors.positiveGreen),
+                    style: TextStyle(color: AppColors.accentPink),
                   ),
                 ),
             ],
@@ -206,7 +206,7 @@ class _InjectionsScreenState extends State<InjectionsScreen> {
               }),
               foregroundColor: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) {
-                  return AppColors.background;
+                  return Colors.white;
                 }
                 return AppColors.textSecondary;
               }),

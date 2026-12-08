@@ -4,6 +4,7 @@ import 'package:mounjaro/core/utils/formatters.dart';
 import 'package:mounjaro/data/models/body_measurement_log.dart';
 import 'package:mounjaro/data/models/injection_log.dart';
 import 'package:mounjaro/data/models/side_effect_log.dart';
+import 'package:mounjaro/data/models/supplement_reminder.dart';
 import 'package:mounjaro/data/models/user_profile.dart';
 import 'package:mounjaro/data/models/weight_log.dart';
 import 'package:mounjaro/data/repositories/mounjaro_repository.dart';
@@ -160,6 +161,9 @@ class _InMemoryRepository extends MounjaroRepository {
     _sideEffects.removeWhere((e) => e.id == id);
     return 1;
   }
+
+  @override
+  Future<List<SupplementReminder>> getSupplements() async => [];
 }
 
 void main() {
@@ -333,5 +337,28 @@ void main() {
       ),
     );
     expect(controller.profile!.remainingMg, 7.5);
+  });
+
+  test('Takviye hatırlatıcısı Map/JSON dönüşümü ve varsayılan sıklıklar doğru çalışır',
+      () {
+    final now = DateTime(2026, 12, 8, 9, 0);
+    final item = SupplementReminder(
+      id: 1,
+      name: 'Demir',
+      frequency: SupplementFrequency.everyOtherDay,
+      hour: 10,
+      minute: 0,
+      note: 'Aç karnına',
+      createdAt: now,
+    );
+    final fromMap = SupplementReminder.fromMap(item.toMap());
+    expect(fromMap.name, 'Demir');
+    expect(fromMap.frequency, SupplementFrequency.everyOtherDay);
+    expect(fromMap.frequency.intervalDays, 2);
+
+    final fromJson = SupplementReminder.fromJson(item.toJson());
+    expect(fromJson.hour, 10);
+    expect(fromJson.note, 'Aç karnına');
+    expect(kSupplementPresets.any((p) => p.name == 'D Vitamini'), isTrue);
   });
 }

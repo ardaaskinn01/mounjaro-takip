@@ -11,6 +11,7 @@ Future<void> showProfileSettingsSheet(
   BuildContext context, {
   required AppDataController controller,
   VoidCallback? onOpenQuickBackfill,
+  VoidCallback? onOpenSupplements,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -19,6 +20,7 @@ Future<void> showProfileSettingsSheet(
     builder: (ctx) => _ProfileSettingsSheet(
       controller: controller,
       onOpenQuickBackfill: onOpenQuickBackfill,
+      onOpenSupplements: onOpenSupplements,
     ),
   );
 }
@@ -27,10 +29,12 @@ class _ProfileSettingsSheet extends StatefulWidget {
   const _ProfileSettingsSheet({
     required this.controller,
     this.onOpenQuickBackfill,
+    this.onOpenSupplements,
   });
 
   final AppDataController controller;
   final VoidCallback? onOpenQuickBackfill;
+  final VoidCallback? onOpenSupplements;
 
   @override
   State<_ProfileSettingsSheet> createState() => _ProfileSettingsSheetState();
@@ -382,7 +386,7 @@ class _ProfileSettingsSheetState extends State<_ProfileSettingsSheet> {
                                     const Icon(
                                       Icons.schedule_rounded,
                                       size: 18,
-                                      color: AppColors.positiveGreen,
+                                      color: AppColors.accentPink,
                                     ),
                                     const SizedBox(width: 8),
                                     Text(
@@ -425,7 +429,7 @@ class _ProfileSettingsSheetState extends State<_ProfileSettingsSheet> {
                       const SizedBox(height: 6),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        activeColor: AppColors.positiveGreen,
+                        activeColor: AppColors.accentPink,
                         title: const Text('Enjeksiyon Hatırlatıcısı'),
                         value: _reminderEnabled,
                         onChanged: (v) =>
@@ -433,7 +437,7 @@ class _ProfileSettingsSheetState extends State<_ProfileSettingsSheet> {
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        activeColor: AppColors.positiveGreen,
+                        activeColor: AppColors.accentPink,
                         title: const Text('1 Gün Önce Hatırlat'),
                         value: _reminderDayBeforeEnabled,
                         onChanged: _reminderEnabled
@@ -441,6 +445,25 @@ class _ProfileSettingsSheetState extends State<_ProfileSettingsSheet> {
                                 setState(() => _reminderDayBeforeEnabled = v)
                             : null,
                       ),
+                      if (widget.onOpenSupplements != null) ...[
+                        const Divider(color: AppColors.cardBorder, height: 1),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(
+                            Icons.medication_outlined,
+                            color: AppColors.accentPink,
+                          ),
+                          title: const Text('Takviye Hatırlatıcıları'),
+                          trailing: const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.textMuted,
+                          ),
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            widget.onOpenSupplements!();
+                          },
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -455,7 +478,7 @@ class _ProfileSettingsSheetState extends State<_ProfileSettingsSheet> {
                       ListTile(
                         leading: const Icon(
                           Icons.description_outlined,
-                          color: AppColors.positiveGreen,
+                          color: AppColors.accentPink,
                         ),
                         title: const Text('Klinik Özet Paylaş'),
                         subtitle: const Text(
@@ -531,7 +554,7 @@ class _ProfileSettingsSheetState extends State<_ProfileSettingsSheet> {
                         ListTile(
                           leading: const Icon(
                             Icons.history_edu_rounded,
-                            color: AppColors.positiveGreen,
+                            color: AppColors.accentPink,
                           ),
                           title: const Text('Geçmişten Hızlı Giriş'),
                           onTap: () {

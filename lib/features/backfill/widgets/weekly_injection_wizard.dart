@@ -315,7 +315,7 @@ class _WeeklyInjectionWizardState extends State<WeeklyInjectionWizard> {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: _startDate == null
-                                  ? AppColors.positiveGreen
+                                  ? AppColors.accentPink
                                   : AppColors.cardBorder,
                             ),
                           ),
@@ -343,14 +343,14 @@ class _WeeklyInjectionWizardState extends State<WeeklyInjectionWizard> {
                                         fontWeight: FontWeight.w700,
                                         color: _startDate != null
                                             ? AppColors.textPrimary
-                                            : AppColors.positiveGreen,
+                                            : AppColors.accentPink,
                                       ),
                                     ),
                                   ),
                                   const Icon(
                                     Icons.calendar_today_rounded,
                                     size: 15,
-                                    color: AppColors.positiveGreen,
+                                    color: AppColors.accentPink,
                                   ),
                                 ],
                               ),
@@ -436,7 +436,7 @@ class _WeeklyInjectionWizardState extends State<WeeklyInjectionWizard> {
                                 height: 22,
                                 child: Checkbox(
                                   value: _cascadeToFollowing,
-                                  activeColor: AppColors.positiveGreen,
+                                  activeColor: AppColors.accentPink,
                                   checkColor: AppColors.background,
                                   onChanged: (v) => setState(
                                     () => _cascadeToFollowing = v ?? true,
@@ -471,7 +471,7 @@ class _WeeklyInjectionWizardState extends State<WeeklyInjectionWizard> {
                             'Boşları Doldur',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.positiveGreen,
+                              color: AppColors.accentPink,
                             ),
                           ),
                         ),
@@ -494,7 +494,7 @@ class _WeeklyInjectionWizardState extends State<WeeklyInjectionWizard> {
                       const Icon(
                         Icons.auto_awesome_rounded,
                         size: 34,
-                        color: AppColors.positiveGreen,
+                        color: AppColors.accentPink,
                       ),
                       const SizedBox(height: 12),
                       const Text(
@@ -571,7 +571,7 @@ class _WeeklyInjectionWizardState extends State<WeeklyInjectionWizard> {
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: slot.isDirty
-                          ? AppColors.positiveGreen.withValues(alpha: 0.55)
+                          ? AppColors.accentPink.withValues(alpha: 0.6)
                           : AppColors.cardBorder,
                     ),
                   ),
@@ -586,7 +586,7 @@ class _WeeklyInjectionWizardState extends State<WeeklyInjectionWizard> {
                             fontWeight: FontWeight.w700,
                             color: isSkipped
                                 ? AppColors.textMuted
-                                : AppColors.positiveGreen,
+                                : AppColors.accentPink,
                           ),
                         ),
                       ),
@@ -639,8 +639,7 @@ class _WeeklyInjectionWizardState extends State<WeeklyInjectionWizard> {
                           border: Border.all(
                             color: isSkipped
                                 ? AppColors.cardBorder
-                                : AppColors.positiveGreen
-                                    .withValues(alpha: 0.35),
+                                : AppColors.accentPink.withValues(alpha: 0.4),
                           ),
                         ),
                         child: DropdownButtonHideUnderline(

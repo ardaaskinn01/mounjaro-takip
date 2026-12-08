@@ -245,8 +245,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             label: Text(formatDoseMg(dose)),
                             selected: selected,
                             selectedColor: AppColors.accentOrange,
-                            backgroundColor:
-                                Colors.white.withValues(alpha: 0.06),
+                            backgroundColor: AppColors.cardSurfaceElevated,
                             labelStyle: TextStyle(
                               color: selected
                                   ? Colors.white
@@ -284,8 +283,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             label: Text(weekdayNameTr(weekday)),
                             selected: selected,
                             selectedColor: AppColors.accentOrange,
-                            backgroundColor:
-                                Colors.white.withValues(alpha: 0.06),
+                            backgroundColor: AppColors.cardSurfaceElevated,
                             labelStyle: TextStyle(
                               fontSize: 12,
                               color: selected
@@ -312,7 +310,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             vertical: 14,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: AppColors.cardSurfaceElevated,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: AppColors.cardBorder),
                           ),

@@ -179,7 +179,7 @@ class _SideEffectFormSheetState extends State<_SideEffectFormSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
       decoration: const BoxDecoration(
-        gradient: AppGradients.mainBackground,
+        color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(top: BorderSide(color: AppColors.cardBorder)),
       ),
@@ -194,7 +194,7 @@ class _SideEffectFormSheetState extends State<_SideEffectFormSheet> {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -231,7 +231,7 @@ class _SideEffectFormSheetState extends State<_SideEffectFormSheet> {
                           vertical: 14,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: AppColors.cardSurfaceElevated,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: AppColors.cardBorder),
                         ),
@@ -270,7 +270,7 @@ class _SideEffectFormSheetState extends State<_SideEffectFormSheet> {
                           vertical: 14,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: AppColors.cardSurfaceElevated,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: AppColors.cardBorder),
                         ),
@@ -316,7 +316,7 @@ class _SideEffectFormSheetState extends State<_SideEffectFormSheet> {
                     selected: selected,
                     selectedColor: AppColors.warningAmber.withValues(alpha: 0.25),
                     checkmarkColor: AppColors.warningAmber,
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    backgroundColor: AppColors.cardSurfaceElevated,
                     labelStyle: TextStyle(
                       fontSize: 12,
                       color: selected
@@ -380,8 +380,8 @@ class _SideEffectFormSheetState extends State<_SideEffectFormSheet> {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: selected
-                                ? color.withValues(alpha: 0.24)
-                                : Colors.white.withValues(alpha: 0.05),
+                                ? color.withValues(alpha: 0.18)
+                                : AppColors.cardSurfaceElevated,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: selected ? color : AppColors.cardBorder,

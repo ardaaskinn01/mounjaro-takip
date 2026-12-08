@@ -131,7 +131,7 @@ class _InjectionCountdownCardState extends State<InjectionCountdownCard> {
                 style: AppTextStyles.numeric(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.positiveGreen,
+                  color: AppColors.accentPink,
                 ),
               ),
               if (widget.onCardTap != null) ...[

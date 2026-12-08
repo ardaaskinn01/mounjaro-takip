@@ -9,11 +9,13 @@ class AppDrawer extends StatelessWidget {
     required this.controller,
     required this.onOpenSettings,
     required this.onOpenQuickBackfill,
+    this.onOpenSupplements,
   });
 
   final AppDataController controller;
   final VoidCallback onOpenSettings;
   final VoidCallback onOpenQuickBackfill;
+  final VoidCallback? onOpenSupplements;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +91,7 @@ class AppDrawer extends StatelessWidget {
               ListTile(
                 leading: const Icon(
                   Icons.history_edu_rounded,
-                  color: AppColors.positiveGreen,
+                  color: AppColors.accentPink,
                 ),
                 title: const Text('Geçmişten Hızlı Giriş'),
                 subtitle: const Text(
@@ -101,6 +103,23 @@ class AppDrawer extends StatelessWidget {
                   onOpenQuickBackfill();
                 },
               ),
+              if (onOpenSupplements != null)
+                ListTile(
+                  leading: const Icon(
+                    Icons.medication_outlined,
+                    color: AppColors.accentPinkSoft,
+                  ),
+                  title: const Text('Takviye Hatırlatıcıları'),
+                  subtitle: const Text(
+                    'D Vitamini, Demir, B12 vb. rutinler',
+                    style:
+                        TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    onOpenSupplements!();
+                  },
+                ),
               const Spacer(),
               Padding(
                 padding: const EdgeInsets.all(20),

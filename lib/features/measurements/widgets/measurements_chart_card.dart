@@ -100,7 +100,7 @@ class MeasurementsChartCard extends StatelessWidget {
                     show: true,
                     drawVerticalLine: false,
                     getDrawingHorizontalLine: (v) => FlLine(
-                      color: Colors.white.withValues(alpha: 0.06),
+                      color: AppColors.cardBorder.withValues(alpha: 0.6),
                       strokeWidth: 1,
                     ),
                   ),
@@ -210,7 +210,7 @@ class _CmSummaryBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: AppColors.cardSurfaceElevated,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.cardBorder),
       ),

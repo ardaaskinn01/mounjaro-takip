@@ -86,7 +86,7 @@ class MedicationLevelDetailScreen extends StatelessWidget {
                             drawVerticalLine: false,
                             horizontalInterval: chartMaxY / 2,
                             getDrawingHorizontalLine: (_) => FlLine(
-                              color: Colors.white.withValues(alpha: 0.05),
+                              color: AppColors.cardBorder.withValues(alpha: 0.6),
                               strokeWidth: 1,
                             ),
                           ),

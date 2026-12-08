@@ -156,7 +156,7 @@ class _InjectionFormSheetState extends State<_InjectionFormSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
       decoration: const BoxDecoration(
-        gradient: AppGradients.mainBackground,
+        color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(top: BorderSide(color: AppColors.cardBorder)),
       ),
@@ -171,7 +171,7 @@ class _InjectionFormSheetState extends State<_InjectionFormSheet> {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: AppColors.cardBorder,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -234,8 +234,8 @@ class _InjectionFormSheetState extends State<_InjectionFormSheet> {
                   return ChoiceChip(
                     label: Text(formatDoseMg(dose)),
                     selected: selected,
-                    selectedColor: AppColors.accentOrange,
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
+                    selectedColor: AppColors.accentPink,
+                    backgroundColor: AppColors.cardSurfaceElevated,
                     labelStyle: TextStyle(
                       color: selected ? Colors.white : AppColors.textSecondary,
                       fontWeight:
@@ -277,8 +277,8 @@ class _InjectionFormSheetState extends State<_InjectionFormSheet> {
                     selected: selected,
                     selectedColor: AppColors.accentOrange,
                     backgroundColor: isRecommended
-                        ? AppColors.positiveGreen.withValues(alpha: 0.14)
-                        : Colors.white.withValues(alpha: 0.06),
+                        ? AppColors.positiveGreenBg
+                        : AppColors.cardSurfaceElevated,
                     labelStyle: TextStyle(
                       fontSize: 12,
                       color: selected
@@ -339,7 +339,7 @@ class _DateTimeBox extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.06),
+          color: AppColors.cardSurfaceElevated,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.cardBorder),
         ),

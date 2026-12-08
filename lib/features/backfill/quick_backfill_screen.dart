@@ -258,7 +258,7 @@ class _QuickBackfillScreenState extends State<QuickBackfillScreen> {
                     }),
                     foregroundColor: WidgetStateProperty.resolveWith((states) {
                       if (states.contains(WidgetState.selected)) {
-                        return AppColors.background;
+                        return Colors.white;
                       }
                       return AppColors.textSecondary;
                     }),

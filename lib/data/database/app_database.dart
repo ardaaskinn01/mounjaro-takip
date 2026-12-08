@@ -7,7 +7,7 @@ class AppDatabase {
   static final AppDatabase instance = AppDatabase._();
 
   static const String databaseName = 'mounjaro_tracker.db';
-  static const int databaseVersion = 3;
+  static const int databaseVersion = 4;
 
   Database? _database;
 
@@ -46,6 +46,20 @@ class AppDatabase {
       await db.execute(
         'ALTER TABLE user_profile ADD COLUMN remaining_mg REAL',
       );
+    }
+    if (oldVersion < 4) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS supplement_reminders (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          frequency TEXT NOT NULL,
+          hour INTEGER NOT NULL,
+          minute INTEGER NOT NULL,
+          enabled INTEGER NOT NULL DEFAULT 1,
+          note TEXT,
+          created_at INTEGER NOT NULL
+        )
+      ''');
     }
   }
 
@@ -125,6 +139,19 @@ class AppDatabase {
     await db.execute(
       'CREATE INDEX idx_side_effect_logs_ts ON side_effect_logs (timestamp DESC)',
     );
+
+    await db.execute('''
+      CREATE TABLE supplement_reminders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        frequency TEXT NOT NULL,
+        hour INTEGER NOT NULL,
+        minute INTEGER NOT NULL,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        note TEXT,
+        created_at INTEGER NOT NULL
+      )
+    ''');
   }
 
   Future<void> close() async {

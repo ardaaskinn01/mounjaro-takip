@@ -134,7 +134,7 @@ class _WeightFormSheetState extends State<_WeightFormSheet> {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     return Container(
       decoration: const BoxDecoration(
-        gradient: AppGradients.mainBackground,
+        color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(top: BorderSide(color: AppColors.cardBorder)),
       ),
@@ -151,7 +151,7 @@ class _WeightFormSheetState extends State<_WeightFormSheet> {
                     width: 42,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: AppColors.cardBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -188,7 +188,7 @@ class _WeightFormSheetState extends State<_WeightFormSheet> {
                             vertical: 14,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: AppColors.cardSurfaceElevated,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: AppColors.cardBorder),
                           ),
@@ -227,7 +227,7 @@ class _WeightFormSheetState extends State<_WeightFormSheet> {
                             vertical: 14,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.06),
+                            color: AppColors.cardSurfaceElevated,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: AppColors.cardBorder),
                           ),

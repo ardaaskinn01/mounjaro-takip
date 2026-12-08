@@ -9,6 +9,7 @@ import 'package:mounjaro/features/measurements/measurements_screen.dart';
 import 'package:mounjaro/features/onboarding/onboarding_screen.dart';
 import 'package:mounjaro/features/settings/profile_settings_sheet.dart';
 import 'package:mounjaro/features/shell/app_drawer.dart';
+import 'package:mounjaro/features/supplements/supplements_screen.dart';
 
 /// Sadece 3 sekmeden oluşan ana uygulama kabuğu:
 /// 1. Ana Sayfa
@@ -55,6 +56,7 @@ class _MainShellState extends State<MainShell> {
       context,
       controller: _controller,
       onOpenQuickBackfill: _openQuickBackfill,
+      onOpenSupplements: _openSupplements,
     );
   }
 
@@ -62,6 +64,14 @@ class _MainShellState extends State<MainShell> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => QuickBackfillScreen(controller: _controller),
+      ),
+    );
+  }
+
+  void _openSupplements() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SupplementsScreen(controller: _controller),
       ),
     );
   }
@@ -127,6 +137,7 @@ class _MainShellState extends State<MainShell> {
               controller: _controller,
               onOpenSettings: _openSettings,
               onOpenQuickBackfill: _openQuickBackfill,
+              onOpenSupplements: _openSupplements,
             ),
             body: IndexedStack(
               index: _currentIndex,
@@ -137,6 +148,7 @@ class _MainShellState extends State<MainShell> {
                   onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
                   onOpenSettings: _openSettings,
                   onOpenQuickBackfill: _openQuickBackfill,
+                  onOpenSupplements: _openSupplements,
                 ),
                 InjectionsScreen(
                   controller: _controller,

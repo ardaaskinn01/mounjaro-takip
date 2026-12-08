@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:mounjaro/core/utils/formatters.dart';
 import 'package:mounjaro/data/models/injection_log.dart';
+import 'package:mounjaro/data/models/supplement_reminder.dart';
 import 'package:mounjaro/data/models/user_profile.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -206,6 +207,91 @@ class NotificationService {
       }
     } catch (e) {
       debugPrint('NotificationService.schedulePostInjectionCheck error: $e');
+    }
+  }
+
+  /// Takviye hatırlatıcılarını seçilen sıklığa göre yeniden planlar.
+  Future<void> rescheduleSupplements(
+    List<SupplementReminder> supplements,
+  ) async {
+    if (!_isMobilePlatform) return;
+    try {
+      await init();
+      if (!_initialized) return;
+
+      for (int id = 2000; id < 2080; id++) {
+        await _plugin.cancel(id);
+      }
+
+      final now = tz.TZDateTime.now(tz.local);
+      int nextId = 2000;
+
+      for (final item in supplements) {
+        if (!item.enabled) continue;
+        if (nextId >= 2075) break;
+
+        var firstFire = tz.TZDateTime(
+          tz.local,
+          now.year,
+          now.month,
+          now.day,
+          item.hour,
+          item.minute,
+        );
+        if (!firstFire.isAfter(now)) {
+          firstFire = firstFire.add(const Duration(days: 1));
+        }
+
+        final title = 'Takviye Zamanı: ${item.name}';
+        final body = item.note != null && item.note!.isNotEmpty
+            ? item.note!
+            : '${item.frequency.label} rutinin için hatırlatma.';
+
+        if (item.frequency == SupplementFrequency.daily) {
+          await _plugin.zonedSchedule(
+            nextId++,
+            title,
+            body,
+            firstFire,
+            _details,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            uiLocalNotificationDateInterpretation:
+                UILocalNotificationDateInterpretation.absoluteTime,
+            matchDateTimeComponents: DateTimeComponents.time,
+          );
+        } else if (item.frequency == SupplementFrequency.weekly) {
+          await _plugin.zonedSchedule(
+            nextId++,
+            title,
+            body,
+            firstFire,
+            _details,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            uiLocalNotificationDateInterpretation:
+                UILocalNotificationDateInterpretation.absoluteTime,
+            matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+          );
+        } else {
+          // 2 günde bir, 3 günde bir veya haftada 2 kez için sıradaki 4 döngüyü planla.
+          for (int k = 0; k < 4 && nextId < 2075; k++) {
+            final scheduled = firstFire.add(
+              Duration(days: k * item.frequency.intervalDays),
+            );
+            await _plugin.zonedSchedule(
+              nextId++,
+              title,
+              body,
+              scheduled,
+              _details,
+              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+              uiLocalNotificationDateInterpretation:
+                  UILocalNotificationDateInterpretation.absoluteTime,
+            );
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('NotificationService.rescheduleSupplements error: $e');
     }
   }
 
